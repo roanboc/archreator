@@ -61,6 +61,11 @@ principles reach it through its standing file: \<the framework, and the path
 of its constitution, steering or principles file>. With none named, the scope
 documents are the specification.
 
+A project still proving it is worth building declares
+`**Phase: Prototype**` here, with its question and its end date, and with no
+framework named carries its own copy of the prototype profile beneath that
+line. A project that declares no phase is in production.
+
 **The technical description is written there, and found from here.** Seven
 sections describe a system end to end, whichever framework writes them. Each
 row names the file or folder that holds that section for this project, or
@@ -83,7 +88,7 @@ the register in `architecture/4_application/` is validated.
 
 Three archreator skills surface on their own — `align-change-through-layers`
 when a requirement arrives, `architecture-document-style` and `document-style`
-when a document is edited. The other fourteen are out of the agent's listing:
+when a document is edited. The other seventeen are out of the agent's listing:
 a person invokes one by name, `/archreator:<skill>`, and typing `/archreator:`
 lists them, while the agent reaches one by reading its file — never by
 selecting it, because it cannot see one. Three kinds: `⚙` a procedure it runs,

@@ -24,6 +24,7 @@ fact; an empty README never was one.
 | [`github/workflows/`](./github/workflows/README.md) | `establish-project` | The project is on GitHub and asks for CI |
 | [`github/pull_request_template.md`](./github/pull_request_template.md) | `establish-project` | The project takes pull requests |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | `establish-project` | The project will take contributions from more than its owner |
+| [`delivery/prototype-profile.md`](./delivery/prototype-profile.md) | `establish-project`, `prototype-posture` | The project starts Phase Prototype and names no delivery framework — copied into `AGENTS.md` § Delivery, and the project's from then on |
 
 ## Their links resolve where they land, not here
 

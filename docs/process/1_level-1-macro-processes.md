@@ -88,19 +88,31 @@ still true.
 ```mermaid
 flowchart TD
   req(["A requirement, or a problem"])
+  unknown(["A question only running code answers"])
+  trig(["A prototype's hardening trigger"])
+  p24["⚙ Run a spike [BPROC2.4]"]
   p21["⚙ Align the change through the layers [BPROC2.1]"]
+  p25["⚙ Harden a prototype [BPROC2.5]"]
   p22["⚙ Implement and verify [BPROC2.2]"]
   p23["⚙ Hand over for review [BPROC2.3]"]
   merged(["Merged — the approval"])
 
   req --> p21 --> p22 --> p23 --> merged
+  unknown --> p24 -->|a verdict| p21
+  trig --> p25 --> p21
 
   classDef business fill:#fffbb5,stroke:#c8c04a,color:#333
-  class p21,p22,p23,req,merged business
+  class p21,p22,p23,p24,p25,req,unknown,trig,merged business
 ```
 
 `BPROC2.1`'s interior is the one branch detailed to level 3, in
 [`3_level-3-align-a-change.md`](./3_level-3-align-a-change.md).
+
+`BPROC2.4` and `BPROC2.5` sit beside the spine rather than on it. A spike
+answers one question before a change is aligned and lands only its verdict.
+Hardening ends a prototype — a project that declared it was still learning
+and ran with a lighter model and a smaller test budget — and is itself an
+initiative aligned through `BPROC2.1`.
 
 ## `BPROC3` — Keep the model true
 

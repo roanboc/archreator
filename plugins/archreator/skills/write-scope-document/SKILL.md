@@ -29,6 +29,7 @@ left out, who confirmed what it claims, and the pull request that landed it.
 | One consequential call, no elements changed | `record-decision` |
 | A pure bug fix with no documented behavior change | Nothing — say "no scope document" in the pull request, with the root cause |
 | The document is merged and a claim in it is now wrong | A new numbered document. A merged record is history |
+| A change inside a prototype the project already runs | A row in the prototype's scope document — `prototype-posture` § The prototype's scope document |
 
 ## ⌖ Where this sits
 
@@ -112,6 +113,9 @@ _[← Scope index](./README.md) · [Model home](../README.md)_
 
 - **Every layer gets a verdict**, including an explicit "no change". Silence
   is not a decision.
+- **A prototype's document trades its work packages for three tables** — the
+  change log, the decision log and the owed table — and stays open for the
+  life of the prototype: `prototype-posture` § The prototype's scope document.
 - **The Requester's confirmation validates, and the merge lands it.** No
   Approvals table: the `Confirmed` column says, per layer, who confirmed the
   preview of it, when, and whether in the conversation or at a session —

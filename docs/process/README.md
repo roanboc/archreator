@@ -89,7 +89,7 @@ flowchart TD
 | -- | ---- | ------------- | ------- | ----------- |
 | `BPROC1` | Operational | Establish the architecture model | Turns a subject nobody has modeled into a populated model the next change can be judged against | `BPROC1.1` · `BPROC1.2` · `BPROC1.3` · `BPROC1.4` · `BPROC1.5` |
 | `BPROC5` | Operational | Plan the transition | Turns a description of today into a destination, the distance to it, and the order that distance is closed in | `BPROC5.1` |
-| `BPROC2` | Operational | Deliver an architected change | Turns a Requester's requirement into merged code whose architecture documents are still true | `BPROC2.1` · `BPROC2.2` · `BPROC2.3` |
+| `BPROC2` | Operational | Deliver an architected change | Turns a Requester's requirement into merged code whose architecture documents are still true | `BPROC2.1` · `BPROC2.2` · `BPROC2.3` · `BPROC2.4` · `BPROC2.5` |
 | `BPROC3` | Support | Keep the model true and readable | Keeps the model truthful and turns one reader question into a bounded reading of it | `BPROC3.1` · `BPROC3.2` · `BPROC3.3` |
 | `BPROC4` | Evaluation | Learn from the engagement | Turns what the method failed to cover into proposals, before the memory of it evaporates | `BPROC4.1` |
 
@@ -119,10 +119,12 @@ Every level-2 process, and how far down it is detailed.
 | `BPROC2.1` | Align the change through the layers | **Level 3** | The method's own flow was unreadable | Three branches off the happy path — discovery, conflict, and a pure bug fix — which one diagram could not carry legibly |
 | `BPROC2.2` | Implement and verify | Level 2 | — | The delivery framework owns the sequence; detailing it here would model the code, not the method |
 | `BPROC2.3` | Hand over for review | Level 2 | — | One step and one template |
+| `BPROC2.4` | Run a spike | Level 2 | — | Four steps, no branch. Time-boxed by design |
+| `BPROC2.5` | Harden a prototype | Level 2 | — | Six steps in sequence; the owed table is its plan. Revisit when a hardening raises a pain |
 | `BPROC3.1` | Restate the current state | Level 2 | — | No pain raised. Revisit when one is |
 | `BPROC3.2` | Record a decision | Level 2 | — | One document, one template |
 | `BPROC3.3` | Answer an architecture question | Level 2 | — | One confirmed focus, one resolved scope and one disposable brief |
 | `BPROC4.1` | Run the engagement retrospective | Level 2 | — | Six questions, no sequence between them |
 
-One branch of twelve is detailed to level 3: the map is complete across the whole
+One branch of fifteen is detailed to level 3: the map is complete across the whole
 method, and only the branch somebody stumbled on is decomposed.

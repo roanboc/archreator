@@ -39,6 +39,8 @@ of its own.**
 | `BPROC2.1` | Align the change through the layers | Turns a requirement into changes to the upper layers, or explicit verdicts that none were needed | A Requester presents a requirement or reports a problem | Requester; `BPROC1.3` | The requirement; the current `architecture/` | Changed layer documents, or explicit "no change" verdicts; a scope document; a verdict to continue or a named stop | `BPROC2.2` | Agent | `align-change-through-layers` Steps 1–5, `write-scope-document` |
 | `BPROC2.2` | Implement and verify | Turns a scope document into code, through the delivery framework the project uses, that the architecture documents are still true of | A scope document exists and no stop is open | `BPROC2.1` | The scope document; the aligned layer documents | Code; architecture and scope documents still true to it; a green validator run | `BPROC2.3` | Agent | `align-change-through-layers` Steps 6–7 |
 | `BPROC2.3` | Hand over for review | Turns a finished branch into a pull request a Reviewer can judge without reading every commit | The work is implemented and verified | `BPROC2.2` | The whole branch, `main...HEAD` | A preview the Requester has confirmed, and a pull request describing every change on the branch | Requester; Reviewer | Agent | `align-change-through-layers` Step 8, `write-pr-description` |
+| `BPROC2.4` | Run a spike | Turns a question only running code can answer into a stated verdict, landing nothing but the verdict | Aligning a change stalls on whether something works, how fast, or which of two options | Requester; `BPROC2.1` | One question, a time box and a verdict rule | A verdict — keep, drop or unanswered — with its evidence, written in the scope document or a decision record; no code merged | `BPROC2.1`; `BPROC3.2` | Agent | `run-spike` |
+| `BPROC2.5` | Harden a prototype | Turns a prototype that answered its question into a product, by paying what it recorded as owed | A hardening trigger fires, or the Requester wants the prototype built | `BPROC2.1`; Requester | The prototype's scope document and its owed table; the trigger | The owed rows due paid, the layers for what is hardened validated, a delivery framework named and recorded, the phase ended or narrowed | `BPROC2.1`; Requester; Reviewer | Agent | `harden-prototype`, shaped by `prototype-posture` |
 
 ## `BPROC3` — Keep the model true
 
@@ -54,7 +56,7 @@ of its own.**
 | -- | ------- | ------- | ------- | --------- | ------ | ------- | --------- | ---------- | ----------- |
 | `BPROC4.1` | Run the engagement retrospective | Turns what the method failed to cover into written proposals, before the memory of it evaporates | An initiative or engagement just finished | `BPROC2.3` | What the method did and did not cover, while it is still remembered | A retrospective note carrying proposals | Whoever maintains the method | Whoever did the work | `run-retrospective` |
 
-## The four skills that realize no process
+## The five skills that realize no process
 
 They should not be made to. A rule is not a step.
 
@@ -63,6 +65,7 @@ They should not be made to. A rule is not a step.
 | [`document-style`](../../plugins/archreator/skills/document-style/SKILL.md) | The rules every document in the repository obeys, whatever it is about |
 | [`architecture-document-style`](../../plugins/archreator/skills/architecture-document-style/SKILL.md) | What a model adds on top of those — identifiers, notation, tiers, actors |
 | [`process-and-capability-levels`](../../plugins/archreator/skills/process-and-capability-levels/SKILL.md) | How far a catalogue decomposes, and how its levels are shaped |
+| [`prototype-posture`](../../plugins/archreator/skills/prototype-posture/SKILL.md) | How much the model, each change and its tests ask for while a project declares it is still learning, what is owed for later, and what ends it |
 | [`conversation-previews`](../../plugins/archreator/skills/conversation-previews/SKILL.md) | How a process meets its Requester — the preview, the question, and the confirmation that validates a document |
 
 **Processes and skills bind many-to-many, and neither side is the other's index.**
