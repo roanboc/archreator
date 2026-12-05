@@ -47,5 +47,6 @@ pull request. Nothing else is gated.
 ### What is written down instead
 
 A test left out that will matter later is one row in the prototype scope
-document's **Owed at hardening** table: what, where, and the trigger that
-makes it due.
+document's **Owed at hardening** table: what, where, the trigger that makes
+it due, and the status `Owed`. The switch to `**Phase: Production**` waits
+until no row is left `Owed`.

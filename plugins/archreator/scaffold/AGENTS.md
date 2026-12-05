@@ -54,6 +54,8 @@ normal initiative, decided by the Requester.
 
 **Delivery framework: _none yet_** — `establish-project` sets this.
 
+**Phase: _not yet declared_** — `establish-project` sets this, at Depth 1.
+
 The model owns why this project exists, who does what, and which information
 it holds; it registers what realizes each business service. How the software
 is designed and built belongs to the delivery framework named here, and the
@@ -61,10 +63,13 @@ principles reach it through its standing file: \<the framework, and the path
 of its constitution, steering or principles file>. With none named, the scope
 documents are the specification.
 
-A project still proving it is worth building declares
-`**Phase: Prototype**` here, with its question and its end date, and with no
-framework named carries its own copy of the prototype profile beneath that
-line. A project that declares no phase is in production.
+**The phase is always declared at Depth 1**: `Prototype`, while the project
+is still proving it is worth building, with the question it must answer — and,
+with no framework named, its own copy of the prototype profile beneath that
+line — or `Production`. `check_model.py` fails a Depth 1 project that declares
+neither, and fails the switch to `Production` while a prototype scope document
+still owes a row. An organization or an enterprise declares no phase: it
+passes its own architectural gates.
 
 **The technical description is written there, and found from here.** Seven
 sections describe a system end to end, whichever framework writes them. Each

@@ -97,14 +97,16 @@ Depth is about the subject, not the effort — a large application is still
 Depth 1. *When in doubt, go shallower:* deepening is a normal initiative,
 while unwinding an over-modeled project throws away confirmed documents.
 
-**⚖ Judgement.** The first answer may also declare a phase. Where the
-Requester calls the work a prototype, a trial or a proof of concept, or says
-it must first prove it is worth building, declare `**Phase: Prototype**` in
-`AGENTS.md` § Delivery with its question and its end date, and follow
-`prototype-posture`: with no delivery framework named, copy
-`assets/delivery/prototype-profile.md` beneath the Phase line. Do not ask
-about a phase nobody mentioned — a project that declares none is in
-production.
+**⚖ Judgement.** At Depth 1, declare the phase too — always. Where the
+answers already settle it — "a prototype", "a proof of concept", "first we
+find out if it is worth building", or a product already in use — write it;
+otherwise ask one more question: **is this still proving it is worth
+building, or is it going into use?** `Prototype` takes the question it must
+answer and follows `prototype-posture`: with no delivery framework named,
+copy `assets/delivery/prototype-profile.md` beneath the Phase line.
+`Production` takes nothing more. No date and no estimate go with either. At
+Depth 2 and 3 no phase is declared: an organization or an enterprise passes
+its own architectural gates.
 
 **⚖ Judgement.** The third answer decides what the scaffold's GitHub-shaped
 files are for, and nothing else:
@@ -209,7 +211,7 @@ reconstruct it from a repository nothing named.
 | `discover-strategy` | Depth 1 | Stakeholders, drivers, goals and the Principles every later change is checked against, confirmed by the Requester |
 | `discover-business-model` | Depth 2 or 3 | The canvases, confirmed by the Requester before anything is derived from them; `discover-strategy` then derives the strategy layer |
 | `model-domains` | Depth 3, after the enterprise level | One charter per business line, with its exposed and consumed services |
-| `prototype-posture` | Step 1 declares Phase Prototype | The rules the prototype runs under, and where the delivery profile is copied |
+| `prototype-posture` | Step 1 declares Phase Prototype at Depth 1 | The rules the prototype runs under, and where the delivery profile is copied |
 | `discover-current-landscape` | The subject was already running before it was modeled | The lower layers described from evidence, with a declared coverage, confirmed by the Requester |
 
 ## ✎ Worked example

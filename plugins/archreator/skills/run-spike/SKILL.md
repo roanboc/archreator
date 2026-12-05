@@ -1,6 +1,6 @@
 ---
 name: run-spike
-description: Procedure — run this when one question needs a working answer before anything is designed or built around it — will it work, how fast, which of two options. Time-boxed, throwaway, ends in a stated verdict.
+description: Procedure — run this when one question needs a working answer before anything is designed or built around it — will it work, how fast, which of two options. Throwaway, stops at its evidence, ends in a stated verdict.
 disable-model-invocation: true
 metadata:
   archreator:
@@ -26,7 +26,7 @@ is written where the next change will read it.
 
 | The situation | Use instead |
 | ------------- | ----------- |
-| The question is whether a whole product is worth building, with users looking at it | `prototype-posture` — a prototype runs for weeks and keeps its code |
+| The question is whether a whole product is worth building, with users looking at it | `prototype-posture` — a prototype keeps its code and has users |
 | The answer is already in the model, a decision record or the documentation | Read it. A spike that confirms what is written is waste |
 | The answer is a business call | Ask the Requester — `align-change-through-layers` § Where this stops |
 
@@ -39,7 +39,7 @@ verdict that change is then judged with.
 ```mermaid
 flowchart LR
   q(["A question only running code answers"])
-  s1["⚙ 1 — Name the question, the time box and the verdict rule"]
+  s1["⚙ 1 — Name the question, the evidence and the verdict rule"]
   s2["⚙ 2 — Build the least that answers it"]
   s3["⚙ 3 — State the verdict, with its evidence"]
   s4["⚙ 4 — Write the verdict down, throw the code away"]
@@ -60,8 +60,10 @@ flowchart LR
 ## ⚓ Invariants
 
 - **One question per spike.** A second question is a second spike.
-- **The time box holds.** Hours, at most two days. When it runs out, the
-  verdict is "not answered in the time box", which is an answer.
+- **It stops at its evidence.** A spike ends the moment the verdict rule can
+  be applied, or the moment getting the evidence would need building more
+  than the question — then the verdict is "unanswered: it needs <what>", which
+  is an answer. No duration is estimated or promised.
 - **Nothing on the spike's branch is merged.** What it learned reaches the
   project through the verdict; any code worth keeping is rebuilt through
   `align-change-through-layers`. Inside a prototype, that rebuild may be a
@@ -72,13 +74,13 @@ flowchart LR
 
 ## ⚙ Steps
 
-### 1 — Name the question, the time box and the verdict rule
+### 1 — Name the question, the evidence and the verdict rule
 
 Write three lines before any code:
 
 ```markdown
 **Question:** <one sentence, answerable yes, no or with a number>
-**Time box:** <hours, or a date at most two days away>
+**Evidence:** <what would settle it — a timing, a row read back, a screen>
 **Verdict rule:** <what result means keep, and what means drop>
 ```
 
@@ -102,7 +104,7 @@ line, an error.
 ### 3 — State the verdict, with its evidence
 
 Apply the verdict rule to the evidence and say the result in one line: keep,
-drop, or not answered in the time box. Say what the spike did *not* test —
+drop, or unanswered with what answering it would need. Say what the spike did *not* test —
 the volume it did not reach, the case it hard-coded.
 
 **← Needs** the evidence.
@@ -147,8 +149,8 @@ reconstruct it from a repository nothing named.
 > app framework can write a response to its managed Postgres and read it
 > back from a local run. **Question:** does a local run write and read one
 > row through the platform's sign-in, with no password in the code?
-> **Time box:** three hours. **Verdict rule:** keep if both work from a
-> local run and the deployed app. Two hours later both work; the spike did
+> **Evidence:** one row written and read back, from a local run and from the
+> deployed app. **Verdict rule:** keep if both work. Both work; the spike did
 > not test more than one user. The prototype's decision log gets one row,
 > the branch is deleted, and the survey screen is built through the spine.
 
@@ -156,13 +158,15 @@ reconstruct it from a repository nothing named.
 
 - Merging the spike branch because the code works.
 - Choosing the verdict rule after seeing the result.
-- Letting a spike run past its time box instead of declaring it unanswered.
+- Building past the question to get the evidence, instead of declaring it
+  unanswered and saying what it needs.
+- Estimating how long a spike will take. It stops at its evidence.
 - A spike whose question is a business call.
 - Writing the verdict nowhere, so the next change runs the same spike.
 
 ## ☑ Done when
 
-- The question, the time box and the verdict rule were stated before code.
+- The question, the evidence and the verdict rule were stated before code.
 - A verdict — keep, drop or unanswered — is stated, with what was not tested.
 - The verdict is written where Step 4 puts it.
 - Nothing from the spike's branch is merged.

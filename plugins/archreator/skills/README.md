@@ -67,8 +67,8 @@ Turning a requirement into merged code whose architecture documents are still tr
 | [`align-change-through-layers`](./align-change-through-layers/SKILL.md) | ⚙ Procedure | Any requirement change. **The spine** — defines the stops and the order | on its own |
 | [`write-scope-document`](./write-scope-document/SKILL.md) | ▤ Document | Writing the initiative's scope document; the durable record of what changed and why | `/archreator:write-scope-document` |
 | [`write-pr-description`](./write-pr-description/SKILL.md) | ⚙ Procedure | Opening or updating a pull request — the body covers the whole branch, not the latest commit | `/archreator:write-pr-description` |
-| [`run-spike`](./run-spike/SKILL.md) | ⚙ Procedure | One question needs a working answer before anything is built around it — time-boxed, throwaway, ends in a verdict | `/archreator:run-spike` |
-| [`harden-prototype`](./harden-prototype/SKILL.md) | ⚙ Procedure | A prototype's hardening trigger fired, or the Requester wants it built — pay what is owed and end the phase | `/archreator:harden-prototype` |
+| [`run-spike`](./run-spike/SKILL.md) | ⚙ Procedure | One question needs a working answer before anything is built around it — throwaway, stops at its evidence, ends in a verdict | `/archreator:run-spike` |
+| [`harden-prototype`](./harden-prototype/SKILL.md) | ⚙ Procedure | A prototype's hardening trigger fired, or the Requester wants it built — settle every owed row, then switch to production | `/archreator:harden-prototype` |
 
 ## Keeping the model true — `BPROC3`
 
@@ -95,5 +95,5 @@ Consulted rather than run, and realizing no process.
 | [`document-style`](./document-style/SKILL.md) | ※ Rulebook | Writing or editing any document at all — the language, what it may contain, and how it links | on its own |
 | [`architecture-document-style`](./architecture-document-style/SKILL.md) | ※ Rulebook | Editing anything under `architecture/` — numbering, element IDs, tiers, ArchiMate-on-Mermaid, actors, the grounding rule | on its own |
 | [`process-and-capability-levels`](./process-and-capability-levels/SKILL.md) | ※ Rulebook | An organization's processes or capabilities need shaping — the four macro categories, the levels, and how far down to go | `/archreator:process-and-capability-levels` |
-| [`prototype-posture`](./prototype-posture/SKILL.md) | ※ Rulebook | The project is in Phase Prototype — what the model and each change ask for while it learns, what is owed, and what ends it | `/archreator:prototype-posture` |
+| [`prototype-posture`](./prototype-posture/SKILL.md) | ※ Rulebook | A Depth 1 project is in Phase Prototype, or declares no phase — what the model and each change ask for, what is owed, and what ends it | `/archreator:prototype-posture` |
 | [`conversation-previews`](./conversation-previews/SKILL.md) | ※ Rulebook | Showing the Requester what a change or a discovery claims, asking them anything, or recording their confirmation | `/archreator:conversation-previews` |

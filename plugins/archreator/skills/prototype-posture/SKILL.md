@@ -1,6 +1,6 @@
 ---
 name: prototype-posture
-description: Rulebook — consult when AGENTS.md § Delivery declares Phase Prototype, or the Requester calls the work a prototype, trial or proof of concept. What the model and each change ask for while a project learns, what is owed later, and what ends it.
+description: Rulebook — consult when a Depth 1 project declares Phase Prototype, or its phase is undeclared. What the model and each change ask for while an application is still proving its worth, what is owed, and what ends it.
 disable-model-invocation: true
 metadata:
   archreator:
@@ -21,37 +21,44 @@ shortcut is written down so hardening finds it.
 | The situation | What it looks like |
 | ------------- | ------------------ |
 | The project declares the phase | `AGENTS.md` § Delivery reads `**Phase: Prototype**` |
-| The Requester describes a prototype | "A trial", "a proof of concept", "something to show users by Friday", "we don't know yet if this is worth building" |
-| A project starts from nothing and the question is whether it is worth building | `establish-project` is declaring the depth and the Requester has no production date |
+| The Requester describes a prototype | "A trial", "a proof of concept", "we don't know yet if this is worth building" |
+| A Depth 1 project declares no phase | `AGENTS.md` § Delivery has no Phase line, or still reads _not yet declared_ |
 
 ## ⊖ When not to
 
 | The situation | Use instead |
 | ------------- | ----------- |
-| One question needs an answer in hours, and nothing is meant to last | `run-spike` — a spike is smaller than a prototype and lands no code |
+| One question needs a working answer, and nothing is meant to last | `run-spike` — a spike is smaller than a prototype and lands no code |
 | A hardening trigger has fired | `harden-prototype` |
-| The project declares no phase, or `Production` | `align-change-through-layers` as written |
+| The project declares `**Phase: Production**` | `align-change-through-layers` as written |
+| The project is at Depth 2 or 3 | Nothing here. An organization or an enterprise passes its own architectural gates; the phase is for solutioning one application, and such a project declares none |
 
 ## ⌖ Where this sits
 
 Realizes no process. It changes how `align-change-through-layers` runs while
 the phase holds — which documents a change writes, how far they are
 validated and what verification means — and it is read at that skill's Step
-1a. The phase starts at `establish-project`, or at any change the Requester
-calls the start of one, and ends at `harden-prototype`.
+1a. The phase is declared at `establish-project`, or asked for at the first
+change that finds it missing, and a prototype ends at `harden-prototype`.
 
 ## ※ Rules
 
-### The phase is declared once, in `AGENTS.md` § Delivery
+### Every Depth 1 project declares its phase
 
 ```markdown
-**Phase: Prototype** — since <date>, until <date>. The question: <what the
-prototype must answer, in one sentence>.
+**Phase: Prototype** — the question: <what the prototype must answer, in one
+sentence>.
 ```
 
-A project that declares no phase is in production. The end date is a time
-box, not a deadline: past it, the agent says so in its Step 1a line and
-carries on; deciding to extend, harden or stop is the Requester's.
+or `**Phase: Production**`, on its own line in `AGENTS.md` § Delivery. There
+is no default. Where the line is missing, the agent asks the Requester which
+phase the project is in before it builds anything, and writes the answer —
+the phase changes what every change writes and tests, so it is never guessed.
+`check_model.py` fails a Depth 1 project that declares neither, and a Depth 2
+or 3 project that declares one.
+
+**A prototype carries no dates.** Effort estimates in days are not a fact the
+model can hold or check. A prototype ends on a trigger, never on a calendar.
 
 **The question is the prototype's goal.** It is written in the strategy
 layer as a goal like any other, so a change can still be judged against it
@@ -92,9 +99,20 @@ tables. Nothing else about the template changes.
 
 | Table | Columns | One row per |
 | ----- | ------- | ----------- |
-| **Change log** | Date · What changed · Pull request | Change merged inside the prototype |
-| **Decision log** | Date · The call · Why · Taken by | Call the agent or the Requester took |
-| **Owed at hardening** | What was skipped · Where · Due when | Shortcut taken — a test not written, a check deferred, a document left draft, a value hard-coded |
+| **Change log** | What changed · Pull request | Change merged inside the prototype |
+| **Decision log** | The call · Why · Taken by | Call the agent or the Requester took |
+| **Owed at hardening** | What was skipped · Where · Due when · Status | Shortcut taken — a test not written, a check deferred, a document left draft, a value hard-coded |
+
+The owed table opens with the marker `<!-- archreator:owed -->` on the line
+above it, which is how `check_model.py` finds it in any language. Its last
+column holds one of four statuses, always in these words:
+
+| Status | Means |
+| ------ | ----- |
+| `Owed` | Not paid yet. The only status a prototype's rows start with |
+| `Paid — <where>` | Built: the pull request or commit that paid it |
+| `Dropped — <why>` | What it protected no longer exists |
+| `Carried — <scope document>` | Moved, still unpaid, to a scope document that will pay it |
 
 **The owed table is the price of the posture.** A shortcut nobody wrote down
 is debt hardening cannot find; a shortcut written down is a plan. `Due when`
@@ -105,14 +123,22 @@ when any trigger does.
 
 How software is built and tested belongs to the delivery framework
 `AGENTS.md` § Delivery names. A prototype that names none copies the method's
-default, `assets/delivery/prototype-profile.md`, into that section on the
-day the phase starts; from then on the copy is the project's, edited like any
+default, `assets/delivery/prototype-profile.md`, into that section when the
+phase is declared; from then on the copy is the project's, edited like any
 other line of `AGENTS.md`. The method keeps no say over it.
 
 `align-change-through-layers` Step 7 checks what the profile asks for and the
 validators, and nothing more. A test the profile does not ask for is not
 written: it becomes a row in the owed table if it will matter later, or
 nothing.
+
+### The switch to production is controlled
+
+`**Phase: Production**` lands only when every owed row is `Paid`, `Dropped`
+or `Carried`, each with its where or why. `check_model.py` fails the switch
+while any row still reads `Owed`, so a prototype cannot become a product with
+a shortcut nobody settled on record. `harden-prototype` is how the rows are
+settled.
 
 ### Hardening triggers
 
@@ -143,15 +169,18 @@ deployment and spend. The posture does not soften them.
 - A shortcut taken and not written in the owed table.
 - Writing the tests the profile leaves out "while we're here". The budget is
   the point; a test that will matter later is a row in the owed table.
-- Running past the end date in silence.
+- Writing a date or an effort estimate into the phase line. A prototype ends
+  on a trigger.
+- Guessing the phase. Where it is not declared, ask.
 - Copying the default profile and then treating it as the method's. The copy
   is the project's to change.
 
 ## ☑ Done when
 
-- `AGENTS.md` § Delivery declares the phase, its dates and its question.
+- `AGENTS.md` § Delivery declares the phase and, for a prototype, its
+  question — and no date.
 - The question is a goal in the strategy layer.
 - One scope document carries the change log, the decision log and the owed
-  table, and every shortcut has a row.
+  table under its marker, and every shortcut has a row with a status.
 - § Delivery names a delivery framework or carries the project's copy of the
   profile.

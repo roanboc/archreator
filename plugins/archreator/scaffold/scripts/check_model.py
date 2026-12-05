@@ -15,7 +15,7 @@ this one silently. What stayed here is the judgement — the checks below
 and the exit code. Nothing is persisted: validation needs a parse, not a
 store, so this script still builds the graph, checks it and exits.
 
-Eleven things are checked, per project:
+Thirteen things are checked, per project:
 
 - **Dangling references** — every referenced ID resolves to a definition.
   A qualified reference (`SALES.BSVC3`) resolves inside that domain's
@@ -79,6 +79,17 @@ Eleven things are checked, per project:
   no cell left blank or still a placeholder. The check proves the declaration
   is whole, not that the description is good: judging content would take one
   parser per delivery framework.
+- **A Depth 1 project with no phase** - a project whose `AGENTS.md` declares
+  Depth 1 also declares `**Phase: Prototype**` or `**Phase: Production**`, and
+  a Depth 2 or 3 project declares none: an organization or an enterprise
+  passes its own architectural gates, and the prototype posture is for
+  solutioning one application.
+- **Production with something still owed** - once `AGENTS.md` declares
+  `**Phase: Production**`, no table after a `<!-- archreator:owed -->`
+  marker in `architecture/scope/` holds a row whose status is still `Owed`,
+  and every `Paid`, `Dropped` or `Carried` row says where or why after its
+  dash. This is the control on leaving a prototype: the switch to production
+  cannot land while a shortcut nobody paid, dropped or carried is on record.
 
 An ID can carry two dot-separated qualifiers and they mean different things,
 so the parser reads outwards from the type prefix: upper-case segments
@@ -363,6 +374,78 @@ def check_register(project: Path, parsed) -> list[str]:
     return errors
 
 
+# The phase a Depth 1 project declares in `AGENTS.md` § Delivery, and the
+# marker that opens a prototype scope document's owed table. The phase words
+# and the four statuses are the method's keywords, like `Pending`: written in
+# English in every project, so the check holds whatever the prose is in.
+DEPTH_RE = re.compile(r"Declared depth:\s*\**\s*(\d)")
+PHASE_RE = re.compile(r"^\*\*Phase:\s*(Prototype|Production)\b", re.M)
+OWED_MARKER = "<!-- archreator:owed -->"
+OWED_STATUSES = ("owed", "paid", "dropped", "carried")
+
+
+def check_phase(project: Path) -> list[str]:
+    """Depth 1 declares a phase; production owes nothing a prototype recorded."""
+    entry = project / "AGENTS.md"
+    rel = entry.relative_to(REPO_ROOT) if entry.is_relative_to(REPO_ROOT) else entry
+    try:
+        text = entry.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    depth = DEPTH_RE.search(text)
+    if not depth:
+        # Never bootstrapped: establish-project declares both together.
+        return []
+    phase = PHASE_RE.search(text)
+    if depth.group(1) != "1":
+        if phase:
+            return [
+                f"{rel}: declares a phase at Depth {depth.group(1)}. The phase is "
+                f"for an application's solutioning; an organization or an "
+                f"enterprise passes its own architectural gates. Remove the Phase line"
+            ]
+        return []
+    if not phase:
+        return [
+            f"{rel}: declares Depth 1 and no phase. Add `**Phase: Prototype**` "
+            f"or `**Phase: Production**` to § Delivery; ask the Requester which"
+        ]
+    if phase.group(1) != "Production":
+        return []
+
+    errors: list[str] = []
+    scope = project / MODEL_DIR / "scope"
+    for doc in sorted(scope.glob("*.md")) if scope.is_dir() else []:
+        body = doc.read_text(encoding="utf-8")
+        at = body.find(OWED_MARKER)
+        if at < 0:
+            continue
+        doc_rel = doc.relative_to(REPO_ROOT)
+        blocks = _table_blocks(body[at:])
+        for cells in (blocks[0][3] if blocks else []):
+            status = cells[-1].replace("*", "").strip() if cells else ""
+            word = status.split()[0].strip("—–-:").lower() if status else ""
+            what = cells[0].replace("`", "").strip() if cells else ""
+            if word not in OWED_STATUSES:
+                errors.append(
+                    f"{doc_rel}: the owed row \"{what}\" has no status. Write "
+                    f"`Owed`, `Paid — <where>`, `Dropped — <why>` or "
+                    f"`Carried — <scope document>`"
+                )
+            elif word == "owed":
+                errors.append(
+                    f"{doc_rel}: the project is in production and \"{what}\" is "
+                    f"still owed. Pay it, drop it with the reason, or carry it to "
+                    f"a scope document that will"
+                )
+            elif _blank(status[len(status.split()[0]):].strip(" —–-:")):
+                errors.append(
+                    f"{doc_rel}: the owed row \"{what}\" is {word} and does not "
+                    f"say where or why. Add it after the dash"
+                )
+    return errors
+
+
 def check_project(project: Path, known: dict | None = None) -> tuple[list[str], int, int]:
     """Return (errors, definition count, unvalidated-table count)."""
     parsed = parse_project(project)
@@ -555,6 +638,7 @@ def check_project(project: Path, known: dict | None = None) -> tuple[list[str], 
 
     errors.extend(check_foreign(project, parsed, known or {}))
     errors.extend(check_register(project, parsed))
+    errors.extend(check_phase(project))
 
     return errors, len(parsed.defined), parsed.skipped
 

@@ -110,7 +110,7 @@ flowchart TD
 
 `BPROC2.4` and `BPROC2.5` sit beside the spine rather than on it. A spike
 answers one question before a change is aligned and lands only its verdict.
-Hardening ends a prototype — a project that declared it was still learning
+Hardening ends a prototype — a Depth 1 project that declared it was still proving its worth
 and ran with a lighter model and a smaller test budget — and is itself an
 initiative aligned through `BPROC2.1`.
 

@@ -21,7 +21,6 @@ much of it is due now.
 | ------------- | ------------------ |
 | A hardening trigger fired | Real data arrives, somebody relies on it, a second writer, a shared deployment, a defect reported twice — `prototype-posture` § Hardening triggers |
 | The question is answered and the Requester wants it built | "This works, let's make it the real thing" |
-| The time box ran out and the Requester chose to keep it | They decided to harden rather than extend or stop |
 
 ## ⊖ When not to
 
@@ -29,7 +28,7 @@ much of it is due now.
 | ------------- | ----------- |
 | The project is not in Phase Prototype | `align-change-through-layers` |
 | The Requester chose to stop the prototype | Close its scope document with the verdict and the reason; nothing is owed on a product nobody will run |
-| The Requester chose to extend the time box | Change the end date in `AGENTS.md` § Delivery, one line, and carry on |
+| The project is at Depth 2 or 3 | Nothing here. It declares no phase and passes its own architectural gates |
 
 ## ⌖ Where this sits
 
@@ -45,7 +44,7 @@ flowchart LR
   s3["⚙ 3 — Validate the model for what is hardened"]
   s4["⚙ 4 — Name the delivery framework"]
   s5["⚙ 5 — Pay what is due"]
-  s6["⚙ 6 — End the phase, or narrow it"]
+  s6["⚙ 6 — Check what is owed, then end the phase or narrow it"]
   wsd["⇄ write-scope-document"]
   cp["⇄ conversation-previews"]
   rd["⇄ record-decision"]
@@ -68,6 +67,9 @@ flowchart LR
   what was owed for it is paid.
 - **A partial hardening is allowed and said.** Hardening one area leaves the
   rest a prototype, with its rows still owed.
+- **Production lands only with nothing owed.** The Phase line reads
+  `Production` only once every owed row is `Paid`, `Dropped` or `Carried`,
+  each with its where or why; `check_model.py` fails the switch otherwise.
 - **The stops still apply.** Hardening commits the Requester to running
   something; spend and public exposure are Authorization stops as always.
 
@@ -88,18 +90,21 @@ Requester wants it built. Harden an area when the trigger is confined to it.
 ### 2 — Sort the owed table
 
 Read every row of the prototype scope document's **Owed at hardening** table
-and give each a verdict.
+and give each a verdict. The verdict decides what its Status becomes —
+`prototype-posture` § The prototype's scope document.
 
-| Verdict | When |
-| ------- | ---- |
-| Due now | Its `Due when` names this trigger, or `hardening`, and it lies in what is hardened |
-| Still owed | It lies outside what is hardened; it stays in the table |
-| Dropped | What it protected no longer exists; say why in the row |
+| Verdict | When | Status it ends with |
+| ------- | ---- | ------------------- |
+| Due now | Its `Due when` names this trigger, or `hardening`, and it lies in what is hardened | `Paid — <pull request or commit>`, at Step 5 |
+| Still owed | It lies outside what is hardened, and the rest stays a prototype | `Owed`, unchanged |
+| Carried | The whole project is hardened and the row is not due on this trigger | `Carried — <the scope document that will pay it>` |
+| Dropped | What it protected no longer exists | `Dropped — <why>` |
 
 **← Needs** the prototype scope document.
 
-**→ Produces** each row marked, and the due rows copied into the hardening
-scope document as its work packages.
+**→ Produces** each row marked, the dropped and carried rows' Status written,
+and the due rows copied into the hardening scope document as its work
+packages.
 
 ### 3 — Validate the model for what is hardened
 
@@ -136,22 +141,30 @@ shared platform.
 
 **← Needs** the due rows and the delivery framework.
 
-**→ Produces** code and tests for every due row, each row closed in the
-owed table.
+**→ Produces** code and tests for every due row, and each row's Status set to
+`Paid —` with the pull request or commit that paid it.
 
-### 6 — End the phase, or narrow it
+### 6 — Check what is owed, then end the phase or narrow it
+
+**The control.** Before the Phase line changes, read the owed table once more:
+no row may still read `Owed` when the whole project is hardened, and every
+`Paid`, `Dropped` or `Carried` row says where or why. Run `check_model.py`
+after the change — it fails `Production` while a row is owed, so the switch
+cannot land with a shortcut nobody settled.
+
+**❖ Stop** when a row is still owed and the Requester wants production now:
+paying, dropping or carrying it is their call, and the switch waits for it.
 
 | Extent | What changes in `AGENTS.md` § Delivery |
 | ------ | --------------------------------------- |
-| The whole project | The Phase line is removed: the project is in production |
-| One area | The Phase line stays, and names the area that is now hardened |
+| The whole project | The Phase line reads `**Phase: Production**` |
+| One area | The Phase line stays `Prototype`, and names the area that is now hardened |
 
 Close the prototype scope document when the whole project is hardened: its
-change log is complete, and any row still owed moves to the hardening scope
-document's gap notes. Then hand over through `align-change-through-layers`
-Step 8.
+change log is complete and every owed row has a final status. Then hand over
+through `align-change-through-layers` Step 8.
 
-**← Needs** every due row closed.
+**← Needs** every due row paid.
 
 **→ Produces** the phase ended or narrowed, and a pull request.
 
@@ -183,9 +196,11 @@ reconstruct it from a repository nothing named.
 > answer never reaches a log, the scorecard formula's edge cases, a
 > deployment to the shared workspace, and two screens' behaviour tests. Two
 > are dropped, because the screens they covered were removed. One stays
-> owed and moves to gap notes: a load test, due when the survey goes beyond
-> one business unit. The prototype profile gives way to the team's delivery
-> framework, recorded as a decision, and the Phase line is removed.
+> owed: a load test, due when the survey goes beyond
+> one business unit, so its Status reads `Carried —` with the hardening
+> scope document's name. The prototype profile gives way to the team's
+> delivery framework, recorded as a decision, the validator finds nothing
+> owed, and the Phase line reads `Production`.
 
 ## ⚠ Anti-patterns
 
@@ -193,6 +208,7 @@ reconstruct it from a repository nothing named.
 - Letting real data or a second writer in before what it needs is paid.
 - Hardening silently: the trigger fired, and the phase line still says
   Prototype with nothing narrowed.
+- Switching to `Production` while a row still reads `Owed`.
 - Keeping the prototype profile as the product's delivery framework without
   saying so in a decision record.
 - Dropping an owed row without saying why.
@@ -200,7 +216,9 @@ reconstruct it from a repository nothing named.
 ## ☑ Done when
 
 - The trigger and the extent are named in the hardening scope document.
-- Every owed row is due, still owed or dropped, and every due row is closed.
+- Every owed row is paid, carried, dropped or — for an area hardening — still
+  owed, each with its where or why.
 - The layers for what is hardened are `●`, confirmed by the Requester.
 - `AGENTS.md` § Delivery names the delivery framework, recorded as a decision.
-- The Phase line is removed, or names what is hardened.
+- The Phase line reads `Production` with `check_model.py` green, or stays
+  `Prototype` and names what is hardened.

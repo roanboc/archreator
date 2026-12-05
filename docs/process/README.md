@@ -119,7 +119,7 @@ Every level-2 process, and how far down it is detailed.
 | `BPROC2.1` | Align the change through the layers | **Level 3** | The method's own flow was unreadable | Three branches off the happy path — discovery, conflict, and a pure bug fix — which one diagram could not carry legibly |
 | `BPROC2.2` | Implement and verify | Level 2 | — | The delivery framework owns the sequence; detailing it here would model the code, not the method |
 | `BPROC2.3` | Hand over for review | Level 2 | — | One step and one template |
-| `BPROC2.4` | Run a spike | Level 2 | — | Four steps, no branch. Time-boxed by design |
+| `BPROC2.4` | Run a spike | Level 2 | — | Four steps, no branch. It stops at its evidence |
 | `BPROC2.5` | Harden a prototype | Level 2 | — | Six steps in sequence; the owed table is its plan. Revisit when a hardening raises a pain |
 | `BPROC3.1` | Restate the current state | Level 2 | — | No pain raised. Revisit when one is |
 | `BPROC3.2` | Record a decision | Level 2 | — | One document, one template |

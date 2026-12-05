@@ -122,8 +122,9 @@ The realization register in `4_application/` links each component to its
 specification there. With no framework named, the scope documents are the
 specification.
 
-**A prototype gets a default.** A project that declares `Phase: Prototype`
-and names no framework copies the method's prototype profile,
+**A prototype gets a default.** A Depth 1 project always declares its phase,
+`Prototype` or `Production`. One that declares `Prototype` and names no
+framework copies the method's prototype profile,
 `plugins/archreator/assets/delivery/prototype-profile.md`, into § Delivery: a
 change-run-look loop, a test budget of one smoke test per screen and one
 end-to-end test of the main flow, one store of the kind production uses, and
