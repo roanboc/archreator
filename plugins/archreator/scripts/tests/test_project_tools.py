@@ -381,6 +381,91 @@ class RegisterAndDescriptionTests(unittest.TestCase):
             self.assertEqual(code, 0, said)
 
 
+OWED = """\
+# Project Scope — Probe prototype
+
+## Owed at hardening
+
+<!-- archreator:owed -->
+
+| What was skipped | Where | Due when | Status |
+| ---------------- | ----- | -------- | ------ |
+| A test that an answer never reaches a log | `src/survey/` | Real data | {status} |
+"""
+
+
+class PhaseAndOwedTests(unittest.TestCase):
+    """Depth 1 declares a phase, and production owes nothing on record."""
+
+    def _probe(self, root: Path, depth: str, phase: str | None, status: str | None = None) -> Path:
+        probe = root / "probe"
+        shutil.copytree(SCAFFOLD, probe, ignore=shutil.ignore_patterns("__pycache__"))
+        folder = probe / "architecture" / "2_business"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "README.md").write_text(BUSINESS, encoding="utf-8")
+        folder = probe / "architecture" / "4_application"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "1_realization-register.md").write_text(
+            REGISTER.replace("● Validated", "◐ Draft catalogue"), encoding="utf-8")
+        entry = probe / "AGENTS.md"
+        text = entry.read_text(encoding="utf-8").replace(
+            "**Declared depth: _not yet declared_**", f"**Declared depth: {depth}**")
+        if phase:
+            text = text.replace("## Delivery\n", f"## Delivery\n\n**Phase: {phase}**\n", 1)
+        entry.write_text(text, encoding="utf-8")
+        if status is not None:
+            scope = probe / "architecture" / "scope"
+            scope.mkdir(parents=True, exist_ok=True)
+            (scope / "1_probe-prototype.md").write_text(OWED.format(status=status), encoding="utf-8")
+        return probe
+
+    def _check(self, probe: Path):
+        result = run(probe / "scripts" / "check_model.py", cwd=probe)
+        return result.returncode, result.stdout + result.stderr
+
+    def test_depth_1_without_a_phase_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, said = self._check(self._probe(Path(tmp), "1 — Application", None))
+            self.assertNotEqual(code, 0, said)
+            self.assertIn("declares Depth 1 and no phase", said)
+
+    def test_a_phase_at_depth_2_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, said = self._check(self._probe(Path(tmp), "2 — Organization", "Prototype"))
+            self.assertNotEqual(code, 0, said)
+            self.assertIn("declares a phase at Depth 2", said)
+
+    def test_a_prototype_may_owe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, said = self._check(self._probe(Path(tmp), "1 — Application", "Prototype", "Owed"))
+            self.assertEqual(code, 0, said)
+
+    def test_production_with_a_row_still_owed_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, said = self._check(self._probe(Path(tmp), "1 — Application", "Production", "Owed"))
+            self.assertNotEqual(code, 0, said)
+            self.assertIn("is still owed", said)
+
+    def test_production_needs_the_where_or_the_why(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, said = self._check(self._probe(Path(tmp), "1 — Application", "Production", "Dropped"))
+            self.assertNotEqual(code, 0, said)
+            self.assertIn("does not say where or why", said)
+
+    def test_production_with_every_row_settled_passes(self):
+        for status in ("Paid — pull request 12", "Dropped — the screen was removed",
+                       "Carried — scope 4"):
+            with tempfile.TemporaryDirectory() as tmp:
+                code, said = self._check(self._probe(Path(tmp), "1 — Application", "Production", status))
+                self.assertEqual(code, 0, f"{status}: {said}")
+
+    def test_a_row_with_no_status_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, said = self._check(self._probe(Path(tmp), "1 — Application", "Production", "soon"))
+            self.assertNotEqual(code, 0, said)
+            self.assertIn("has no status", said)
+
+
 if __name__ == "__main__":
     unittest.main()
 

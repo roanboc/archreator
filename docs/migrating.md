@@ -1,4 +1,4 @@
-# Crossing versions — for a project on 0.2 through 0.8
+# Crossing versions — for a project on 0.2 through 0.9
 
 _[← Repository README](../README.md) · [Adopting archreator](./adopting.md)_
 
@@ -9,6 +9,22 @@ that introduced it.
 
 The plugin itself updates the ordinary way — see
 [keeping a project in sync](./adopting.md#keeping-a-project-in-sync-with-the-method).
+
+## Every application declares its phase (0.10)
+
+One line, at Depth 1 only. An organization or an enterprise changes nothing:
+it passes its own architectural gates and declares no phase.
+
+- **Add the Phase line to `AGENTS.md` § Delivery**: `**Phase: Production**`
+  for a project already in use, or `**Phase: Prototype** — the question:
+  <one sentence>` for one still proving it is worth building. Ask the
+  Requester if nobody knows. No date goes with either.
+- **Copy the validators across.** `check_model.py` now fails a Depth 1
+  project with no phase, a Depth 2 or 3 project with one, and a project in
+  `Production` whose prototype scope document still holds an `Owed` row.
+- **A prototype** keeps one scope document with its owed table under
+  `<!-- archreator:owed -->` — see `prototype-posture` — and, with no
+  delivery framework named, a copy of the prototype profile in § Delivery.
 
 ## A preview comes with its picture (0.9)
 

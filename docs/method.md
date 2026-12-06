@@ -142,6 +142,28 @@ depth it picked and why**.
 Depth is a starting posture, never a ceiling — deepening is a normal
 change, not a restart.
 
+### A prototype first, hardened on a trigger
+
+Depth says how much of the subject is modeled; **phase** says how much is
+demanded before the subject is known to be worth building. It is for
+solutioning one application, so only a Depth 1 project declares one — an
+organization or an enterprise already passes its own architectural gates —
+and a Depth 1 project always does: `Prototype` or `Production`, asked for
+when nobody has said. A prototype names the question it must answer, carries
+no dates or estimates, and runs lighter: the strategy layer and its principles still judge
+every change, the stops still pause one and you still confirm what the
+model claims, but the layers below may stay draft, the whole prototype keeps
+one scope document, and the tests are a small budget. Every shortcut is one
+row in an **owed** table.
+
+A **hardening trigger** ends it — real data, somebody relying on it, a
+second writer, a shared deployment, a defect reported twice, or you saying
+build it. Hardening pays exactly what the owed table lists for what the
+trigger touches, and nothing it does not, and the switch to `Production` is
+controlled: the validator refuses it while any owed row is still unsettled.
+A **spike** is smaller still: one question, stopped as soon as its evidence
+is in, a verdict, and no code kept.
+
 ## When it stops and asks you
 
 **Nothing stops for approval before it is built.** The agent works from your

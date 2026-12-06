@@ -45,7 +45,7 @@ copies into your project. Nothing else lands.
 A host that cannot reach the marketplace — a sandboxed or offline session, a
 cloud runner that never fetches one — starts with **no archreator skills at
 all**. Nothing announces this: the agent simply never mentions the method,
-because fourteen of the seventeen skills are invisible to it by design and
+because seventeen of the twenty skills are invisible to it by design and
 the other three were never loaded either. Two symptoms give it away: the agent
 plans a change without running `align-change-through-layers`, or it quotes a
 skill it reconstructed from somewhere rather than read.
@@ -121,6 +121,15 @@ model, so the framework builds against the intent the Requester confirmed.
 The realization register in `4_application/` links each component to its
 specification there. With no framework named, the scope documents are the
 specification.
+
+**A prototype gets a default.** A Depth 1 project always declares its phase,
+`Prototype` or `Production`. One that declares `Prototype` and names no
+framework copies the method's prototype profile,
+`plugins/archreator/assets/delivery/prototype-profile.md`, into § Delivery: a
+change-run-look loop, a test budget of one smoke test per screen and one
+end-to-end test of the main flow, one store of the kind production uses, and
+a suite under a minute. From the moment it is copied it is the project's
+text; hardening replaces it with the framework the product is built with.
 
 ### The technical description, end to end
 

@@ -181,6 +181,15 @@ the declared depth. Read it and check the request against it.
 | The request outgrows it | Say so, and what deepening would cost. A depth change is its own initiative, decided by the Requester, never absorbed quietly mid-change |
 | `AGENTS.md` declares no depth | The project was never bootstrapped — run `establish-project` first |
 
+**At Depth 1, the phase rides on the same line.** `AGENTS.md` § Delivery
+declares `**Phase: Prototype**` or `**Phase: Production**`; say which beside
+the depth. Where it declares neither, ask the Requester before building
+anything and write the answer — the phase is never guessed. In Prototype,
+read `prototype-posture`: it changes what Steps 3 and 7 ask for while the
+phase holds. A hardening trigger seen here is named here, and hands off to
+`harden-prototype`. At Depth 2 and 3 there is no phase: an organization or an
+enterprise passes its own architectural gates.
+
 Never let the depth go unstated. A Requester told "I'm treating this as Depth 1
 — one application, light strategy layer; say the word if you want the
 organization modeled properly" can correct you in one sentence. A Requester told
@@ -257,6 +266,10 @@ change" verdicts.
 Create the next-numbered file in `architecture/scope/` with
 `write-scope-document`. Do this **before implementing**, so what the pull
 request builds is written down first; refine it as implementation proceeds.
+
+In Phase Prototype, a change inside the prototype appends a row to the
+prototype's scope document instead — `prototype-posture` § What a change
+writes.
 
 **→ Produces** `architecture/scope/<n>_*.md`, and its row in the index.
 
@@ -338,6 +351,11 @@ silently absorbing it.
   domain's charter actually exposes.
 - Cross-links resolve, paths and anchors both.
 
+In Phase Prototype, the tests are what the delivery profile in `AGENTS.md`
+§ Delivery asks for and no more; a check this step lists and the posture
+defers is a row in the owed table — `prototype-posture` § Verification
+follows the delivery profile, not the full suite.
+
 **Neither validator can find these.** `check_model` verifies that an element
 *reference* resolves and `check_links` that a *link* resolves; neither reads
 what a "Realized by" cell claims about a path.
@@ -385,6 +403,9 @@ reconstruct it from a repository nothing named.
 | `record-decision` | Step 5, and a stack is chosen for the first time | The choice and its reasons, recorded once |
 | `conversation-previews` | A stop fires, and Step 8 | The preview, the question, and the confirmation written into the documents |
 | `write-pr-description` | Step 8 | The pull-request body |
+| `prototype-posture` | Step 1a at Depth 1, when the phase is Prototype or undeclared | What Steps 3 and 7 ask for while the phase holds, and the hardening triggers |
+| `harden-prototype` | A hardening trigger fires, or the Requester wants the prototype built | The phase ended or narrowed, and what was owed paid |
+| `run-spike` | A step stalls on a question only running code can answer | A verdict, written where the next change reads it |
 | `run-retrospective` | The pull request merged and judgement was exercised — the method was silent somewhere and someone improvised | A pattern note in the organization's own records; each proposal becomes its own initiative |
 
 ## ✎ Worked example

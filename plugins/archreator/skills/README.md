@@ -2,9 +2,9 @@
 
 _[← Repository README](../../../README.md)_
 
-The seventeen skills that are the archreator method, and the only catalogue of
+The twenty skills that are the archreator method, and the only catalogue of
 them. Three surface on their own when their situation applies — the spine that
-aligns a change, and the two rulebooks every edit obeys. The other fourteen are
+aligns a change, and the two rulebooks every edit obeys. The other seventeen are
 invoked by name, `/archreator:<skill>`, and stay out of context until they are;
 a skill that hands off to one reads it from the directory beside its own. The
 **Invoke** column says which is which.
@@ -18,7 +18,7 @@ procedure you run, `▤` a document you write, `※` a rulebook you consult.
 [`docs/skill-format.md`](../../../docs/skill-format.md) specifies all three.
 
 **The order below is the order they are used in**, not the order the processes
-of [`docs/process/`](../../../docs/process/README.md) are numbered in. The four
+of [`docs/process/`](../../../docs/process/README.md) are numbered in. The five
 rulebooks that realize no process come last.
 
 This folder sits inside the **`archreator` plugin**, whose root is
@@ -67,6 +67,8 @@ Turning a requirement into merged code whose architecture documents are still tr
 | [`align-change-through-layers`](./align-change-through-layers/SKILL.md) | ⚙ Procedure | Any requirement change. **The spine** — defines the stops and the order | on its own |
 | [`write-scope-document`](./write-scope-document/SKILL.md) | ▤ Document | Writing the initiative's scope document; the durable record of what changed and why | `/archreator:write-scope-document` |
 | [`write-pr-description`](./write-pr-description/SKILL.md) | ⚙ Procedure | Opening or updating a pull request — the body covers the whole branch, not the latest commit | `/archreator:write-pr-description` |
+| [`run-spike`](./run-spike/SKILL.md) | ⚙ Procedure | One question needs a working answer before anything is built around it — throwaway, stops at its evidence, ends in a verdict | `/archreator:run-spike` |
+| [`harden-prototype`](./harden-prototype/SKILL.md) | ⚙ Procedure | A prototype's hardening trigger fired, or the Requester wants it built — settle every owed row, then switch to production | `/archreator:harden-prototype` |
 
 ## Keeping the model true — `BPROC3`
 
@@ -93,4 +95,5 @@ Consulted rather than run, and realizing no process.
 | [`document-style`](./document-style/SKILL.md) | ※ Rulebook | Writing or editing any document at all — the language, what it may contain, and how it links | on its own |
 | [`architecture-document-style`](./architecture-document-style/SKILL.md) | ※ Rulebook | Editing anything under `architecture/` — numbering, element IDs, tiers, ArchiMate-on-Mermaid, actors, the grounding rule | on its own |
 | [`process-and-capability-levels`](./process-and-capability-levels/SKILL.md) | ※ Rulebook | An organization's processes or capabilities need shaping — the four macro categories, the levels, and how far down to go | `/archreator:process-and-capability-levels` |
+| [`prototype-posture`](./prototype-posture/SKILL.md) | ※ Rulebook | A Depth 1 project is in Phase Prototype, or declares no phase — what the model and each change ask for, what is owed, and what ends it | `/archreator:prototype-posture` |
 | [`conversation-previews`](./conversation-previews/SKILL.md) | ※ Rulebook | Showing the Requester what a change or a discovery claims, asking them anything, or recording their confirmation | `/archreator:conversation-previews` |
