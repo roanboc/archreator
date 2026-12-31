@@ -46,10 +46,10 @@ Write down what runs, as it runs. What should be different is a change, and come
    }
    ```
 
-   It says only what the project has: `indicators`, `operations`, `commands` and `jobs` are known too. A table names the
-   states it stores, and `answers` holds what the code does in each case of a rule's table. Hand it to the check with
-   `<your program> | node architecture/archreator.mjs check --facts -`. Then `unsaid` lists what the software has and the
-   model does not say.
+   It says only what the project has: `indicators`, `operations`, `commands` and `jobs` are known too, and `nested` for the
+   pieces of a document that it stores. A table names the states it stores, and `answers` holds what the code does in each case
+   of a rule's table. Hand it to the check with `<your program> | node architecture/archreator.mjs check --facts -`. Then
+   `unsaid` lists what the software has and the model does not say.
 5. **Ask what only a person knows:** what it is for, who answers for it, which of two sources is right. One question at a
    time, each about one thing.
 6. **Check it, show it, and wait,** as in `change`. The note says what you left out and what you decided.

@@ -21,8 +21,10 @@ function bare(field, value) {
 }
 const said = (x, fields) => Object.fromEntries(Object.entries(fields).filter(([k, f]) => x[k] !== undefined && !ASIDE.has(k) && !PROOF.has(f.is)).map(([k, f]) => [k, bare(f, x[k])]));
 
-/** The words of the table for a part, or for one of the smaller things that stand in the subject. */
-export const fieldsOf = (part) => (part === "subject" ? PARTS.app.fields : ["principles", "next"].includes(part) ? PARTS.app.fields[part].fields : part === "steps" ? PARTS.processes.fields.steps.fields : PARTS[part].fields);
+/** The smaller things that have an id of their own, and the part that they stand in. */
+const WITHIN = { principles: "app", next: "app", steps: "processes", offers: "services" };
+/** The words of the table for a part, or for one of those smaller things. */
+export const fieldsOf = (part) => (PARTS[WITHIN[part]]?.fields[part] ?? PARTS[part === "subject" ? "app" : part]).fields;
 
 /** What differs between two versions of one thing: `[{ key, was, is }]`. */
 export function words(was, is, fields) {
@@ -56,13 +58,13 @@ export function pairs(before, after, fields) {
 export function texts(field, value, items) {
   const name = (id) => items.get(id)?.name ?? String(id);
   const one = (x, fields) => {
-    const rest = Object.entries(fields).filter(([k, f]) => !["id", "name", "says"].includes(k) && x[k] !== undefined && !ASIDE.has(k) && !PROOF.has(f.is)).map(([k, f]) => texts(f, x[k], items).join(", "));
+    const rest = Object.entries(fields).filter(([k, f]) => !["id", "name", "says"].includes(k) && x[k] !== undefined && !ASIDE.has(k) && !PROOF.has(f.is)).map(([k, f]) => (f.is === "yes" ? labelOf(f) : texts(f, x[k], items).join(", ")));
     const first = [x.name, x.says].filter(Boolean).join(": ") || rest.shift();
     return rest.length ? `${first} (${rest.join("; ")})` : first;
   };
   switch (field.is) {
     case "ref": case "refs": return many(value).map(name);
-    case "yes": return ["yes"];
+    case "yes": case "yesOr": return [value === true ? "yes" : value];
     case "pairs": return Object.keys(value);
     case "thing": return Object.entries(field.fields).filter(([k]) => value[k] !== undefined).map(([k, f]) => `${labelOf(f)}: ${texts(f, value[k], items).join(", ")}`);
     case "things": return value.map((x) => one(x, field.fields));

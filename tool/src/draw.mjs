@@ -9,6 +9,8 @@ const SMALL = 17;
 const ROW = 28;
 const PORT = 46;
 const TRACK = 11;
+/** How far the right side of a process comes to a point, as it does everywhere on a page. */
+export const POINT = 13;
 /** How much a word at the end of a line takes, in the letters a page draws it with. */
 const room = (word) => (word ? word.length * 6.8 + 18 : 24);
 
@@ -47,10 +49,11 @@ function bend(track, y1, y2, x2) {
 }
 
 /**
- * The picture of `nodes` (`{ id, name, says, more }`, `more` a few short lines) and `ties` (`{ from, to, says, ends }`):
- * `{ width, height, boxes, lines }`. A line has its path, whether it was `turned`, and its `words`, each with its place.
+ * The picture of `nodes` (`{ id, name, says, more }`, `more` a few short lines, each as deep as the wide spaces before it)
+ * and `ties` (`{ from, to, says, ends }`): `{ width, height, boxes, lines }`. A line has its path, whether it was `turned`,
+ * and its `words`, each with its place. `pointed` says that the boxes come to a point on the right.
  */
-export function draw(nodes, ties) {
+export function draw(nodes, ties, pointed) {
   const known = new Set(nodes.map((n) => n.id));
   const all = forward(nodes, ties.filter((t) => t.from !== t.to && known.has(t.from) && known.has(t.to)));
   const tied = nodes.filter((n) => all.some((t) => t.from === n.id || t.to === n.id));
@@ -62,7 +65,10 @@ export function draw(nodes, ties) {
   const box = (n) => {
     const name = wrap(n.name, 21);
     const says = n.says ? wrap(n.says, 26) : [];
-    const more = (n.more ?? []).flatMap((x) => wrap(x, 24).map((l, i) => (i ? `\u2003${l}` : l)));
+    const more = (n.more ?? []).flatMap((x) => {
+      const [, deep, line] = /^(\u2003*)(.*)$/.exec(x);
+      return wrap(line, 24 - 2 * deep.length).map((l, i) => `${deep}${i ? "\u2003" : ""}${l}`);
+    });
     const head = 14 + name.length * LINE;
     const middle = head + (says.length ? 12 + says.length * SMALL : 0);
     return { id: n.id, name, says, more, head, middle, high: middle + (more.length ? 12 + more.length * SMALL : 0) };
@@ -137,7 +143,9 @@ export function draw(nodes, ties) {
   const lines = all.map((t, i) => {
     const mine = hops.filter((h) => h.line === i);
     const [first, last] = [mine[0], mine.at(-1)];
-    const starts = { x: by.get(first.from).x + WIDE, y: first.y1 };
+    const from = by.get(first.from);
+    const back = pointed ? POINT * Math.abs((first.y1 - from.y) / (from.high / 2) - 1) : 0;
+    const starts = { x: from.x + WIDE - back, y: first.y1 };
     const stops = { x: by.get(last.to).x, y: last.y2 };
     const path = mine.reduce((d, h) => `${d}${h.y1 === h.y2 ? "" : bend(h.track, h.y1, h.y2, by.get(h.to).x)}H${by.get(h.to).x}`, `M${starts.x} ${starts.y}`);
     const words = [["start", { ...starts, left: false }], ["stop", { ...stops, left: true }]].flatMap(([end, at]) => spoken[i][end].map((says, k) => says && { says, x: at.x + (at.left ? -8 : 8), y: at.y + (k ? 15 : -6), left: at.left })).filter(Boolean);

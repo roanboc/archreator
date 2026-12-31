@@ -14,6 +14,8 @@ const text = (says) => field("text", says);
 const texts = (says) => field("texts", says);
 /** Said, or left out. */
 const yes = (says) => field("yes", says);
+/** The same, or the name it has elsewhere. */
+const yesOr = (says) => field("yesOr", says);
 /** Paths in the project. A `*` in one stands for any letters. */
 const files = (says) => field("files", says);
 /** A list with a value under each heading, and the headings are what the field `under` says. */
@@ -59,6 +61,7 @@ const SHARED = {
   planned: when("Still to come, with what brings it"),
   until: when("There today, with what takes it away"),
   offered: yes("Open to the other domains. Left out, it serves only its own"),
+  shared: yesOr("It stands in the larger model too, since others there depend on it: `yes`, or the name it has there"),
   ...KNOWN,
 };
 
@@ -349,6 +352,10 @@ export const PARTS = {
       starts: must(text("What starts it")),
       needs: text("What has to be there before it can start"),
       gives: must(text("What is there once it is done")),
+      hands: things({
+        to: must(ref("processes", ["hands on to", "gets something from"], "The process that gets it")),
+        what: must(text("The thing that is handed on")),
+      }, "What it hands on to other processes"),
       owner: must(ref("people", ["is answered for by", "answers for"], "Who answers for it")),
       rules: refs("rules", ["keeps the rule", "is kept in"], "The rules that hold from its first step to its last"),
       measures: refs("measures", ["is measured by", "measures"], "The measures that tell how well it goes"),
@@ -413,6 +420,15 @@ export const PARTS = {
       states: pairs("The states it goes through, each as people say it and as the software does"),
       attributes: texts("What is written down about each one"),
       examples: { ...rows("attributes", "Examples that are made up, each with a value under every attribute"), many: true },
+      nested: things({
+        of: must(text("The attribute that holds it")),
+        for: text("The kinds that have this piece; left out, every one has it"),
+        name: must(text("What this piece of it is called")),
+        key: fact("nested", "What the software calls it"),
+        many: yes("There may be several"),
+        fields: must(texts("What is written down in it")),
+        example: texts("An example that is made up, with a value for each"),
+      }, "What an attribute holds, where it has pieces of its own, such as a document or JSON"),
       ties: things({
         says: must(text("The words between the two, read from this one, such as `is made for`")),
         to: must(ref("data", ["is tied to", "is tied to"], "The data at the other end")),
@@ -536,8 +552,9 @@ export const SIZES = [
 
 /** What the software may be asked for, and what a sentence calls one of each. */
 export const FACTS = {
-  ...Object.fromEntries("roles permissions pages tables tests indicators operations commands jobs decisions".split(" ").map((all) => [all, all.slice(0, -1)])),
+  ...Object.fromEntries("roles permissions pages tables nested tests indicators operations commands jobs decisions".split(" ").map((all) => [all, all.slice(0, -1)])),
   operations: "group of operations",
+  nested: "piece of a document",
 };
 
 /** What a sentence calls one thing of a part, the smaller things included that have an id of their own. */
@@ -545,3 +562,53 @@ export const NOUN = {
   "*": "thing", offers: "part of a service", principles: "principle", next: "next step",
   ...Object.fromEntries(Object.entries(PARTS).map(([key, part]) => [key, part.noun])),
 };
+
+/* ------------------------------------------------------------------ words of your own */
+
+/** What a word of your own may hold. One that names another thing of the model would need verbs, and is not among them. */
+const SORTS = ["text", "texts", "yes", "files", "oneOf", "fact", "facts", "thing", "things"];
+
+/**
+ * Adds words to the table, part by part: each with what it says, or with the sort of value it holds beside that. A word
+ * that is there already can say more under `fields`, take other `options`, or become one that has to be there; it stays the
+ * word it is. `all` adds to every part that is a list, and `facts` names more kinds of what the software may be asked for.
+ * From here on one table holds them all, and nothing else tells them apart.
+ */
+export function addWords({ facts, all, ...parts }, say) {
+  const wrong = (there, { is, says, of, options }, inner) => {
+    if (there && is !== there.is) return `this word is there already, and it holds ${there.is}`;
+    if (!there && !SORTS.includes(is)) return `a word may hold ${SORTS.join(", ")}, and not ${is}`;
+    if (!says) return "nothing says what this word means: `says`";
+    if (is === "oneOf" && !options?.length) return "nothing says which words it may be: `options`";
+    if (isFact({ is }) && !FACTS[of]) return `nothing says what of the software it names: \`of\`, one of ${Object.keys(FACTS).join(", ")}`;
+    if (["thing", "things"].includes(is) && !inner && !there) return "nothing says what may stand in it: `fields`";
+  };
+  const add = (fields, words, at) => {
+    if (typeof words !== "object" || Array.isArray(words)) return say(at, "words belong here, each with what it says");
+    for (const [key, given] of Object.entries(words ?? {})) {
+      const there = fields[key];
+      const { fields: inner, must, ...more } = typeof given === "string" ? { says: given } : given ?? {};
+      const word = { is: "text", ...there, ...more, ...([true, "yes"].includes(must) && { must: true }) };
+      const why = wrong(there, word, inner);
+      if (why) {
+        say(`${at} › ${key}`, why);
+        continue;
+      }
+      if (word.options) word.options = word.options.map(String);
+      if (inner) add((word.fields ??= {}), inner, `${at} › ${key}`);
+      fields[key] = word;
+    }
+  };
+  for (const [kind, one] of Object.entries(facts ?? {})) {
+    if (typeof one === "string") FACTS[kind] = one;
+    else say(`facts › ${kind}`, "say what one of them is called, such as `tools: tool`");
+  }
+  if (all) {
+    add(COMMON, all, "all");
+    for (const { one, fields } of Object.values(PARTS)) for (const key of Object.keys(one ? {} : all)) if (COMMON[key]) fields[key] = COMMON[key];
+  }
+  for (const [part, words] of Object.entries(parts)) {
+    if (PARTS[part]) add(PARTS[part].fields, words, part);
+    else say(part, "a model has no such part, so it has no words to add to");
+  }
+}

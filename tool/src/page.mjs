@@ -97,8 +97,11 @@ export const marks = (x) => [
 /** A name, saying so where it is that of an AI member of the team. */
 export const named = (x) => html`${x.name}${x.ai ? html` <b class="mark">AI</b>` : ""}`;
 
+/** What stands in the larger model too has a line of its own around it. The top of the page says so. */
+export const too = (x) => (x.shared ? "too" : "");
+
 /** A thing by its name, in the colour of its layer, and a link to its own place. */
-export const chip = (x) => html`<a class="chip ${colour(x.part)}" href="#${x.id}">${named(x)}${moving(x)}</a>`;
+export const chip = (x) => html`<a class="chip ${colour(x.part)} ${too(x)}" href="#${x.id}">${named(x)}${moving(x)}</a>`;
 
 /** A shape with an edge and a filling of its own: `arrow` for a process, `cut` for a goal. */
 export const shape = (kind, inside, more = "") => html`<span class="${kind} ${more}"><span>${inside}</span></span>`;
@@ -155,8 +158,8 @@ p{margin:0;color:var(--ink-2)}ul,ol{margin:0;padding:0;list-style:none}small,.sm
 .icon{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .sign{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.45em;flex:none;color:var(--c);background:var(--b);font-size:.86rem}
 .why{--c:var(--why);--b:var(--why-bg)}.good{--c:var(--good);--b:var(--good-bg)}.does{--c:var(--does);--b:var(--does-bg)}.knows{--c:var(--knows);--b:var(--knows-bg)}.soft{--c:var(--soft);--b:var(--soft-bg)}.runs{--c:var(--runs);--b:var(--runs-bg)}
-.title .sign{font-size:1.75rem}.chip{display:inline-block;padding:3px 12px;border:1px solid transparent;border-radius:14px;background:var(--b);color:var(--ink);text-decoration:none;line-height:1.3;max-width:100%;font-size:.94rem}
-a.chip:hover{border-color:var(--c)}a.card:hover{border-color:var(--you)}:is(a.card,.bare):hover :is(h3,strong){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.chips{display:flex;flex-wrap:wrap;gap:7px}
+.title .sign{font-size:1.75rem}.chip{display:inline-block;padding:2px 11px;border:2px solid transparent;border-radius:15px;background:var(--b);color:var(--ink);text-decoration:none;line-height:1.3;max-width:100%;font-size:.94rem}
+.too{box-shadow:0 0 0 2px var(--you)}:is(.chip,.box).too{border-color:var(--you);box-shadow:none}a.chip:hover{border-color:var(--c)}a.card:hover{border-color:var(--you)}:is(a.card,.bare):hover :is(h3,strong){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.chips{display:flex;flex-wrap:wrap;gap:7px}
 .bare{display:block;color:inherit;text-decoration:none}
 .mark{display:inline-block;font-size:.72rem;font-weight:650;line-height:1.3;padding:1px 8px;border-radius:99px;border:1px solid var(--ink-3);color:var(--ink-2);white-space:nowrap;vertical-align:.12em}.mark.planned,.mark.until{border-style:dashed}.mark.unsure{border:1px solid var(--changed);color:var(--changed);background:var(--changed-bg)}
 .tag{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.35;border-radius:99px;padding:1px 9px;color:var(--sheet);background:var(--changed);vertical-align:.14em}.tag.new{background:var(--new)}.tag.gone{background:var(--gone)}
@@ -166,7 +169,7 @@ a.chip:hover{border-color:var(--c)}a.card:hover{border-color:var(--you)}:is(a.ca
 .head{display:flex;align-items:center;gap:10px}.head>:last-child{min-width:0}.card p+p,.card p+small{margin-top:5px;display:block}.card.planned,.box.planned{border-style:dashed}
 .cut{display:block;--p:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);clip-path:var(--p);background:var(--why);padding:1.5px;height:100%}.cut>span{display:block;height:100%;clip-path:var(--p);background:var(--sheet);padding:14px 17px}
 .arrow{display:block;--p:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);clip-path:var(--p);background:var(--does);padding:1.5px;color:var(--ink)}.arrow>span{display:flex;align-items:center;clip-path:var(--p);background:var(--does-bg);padding:9px 24px 9px 14px;line-height:1.3;min-height:44px}.arrow small{display:block;color:var(--ink-2)}
-.arrow.planned{opacity:.75}.flowline{display:grid;gap:8px}
+:is(.arrow,.cut).too{background:var(--you);padding:2.5px;box-shadow:none}.arrow.planned{opacity:.75}.flowline{display:grid;gap:8px}
 .box{display:block;background:var(--sheet);border:2px solid var(--does);border-radius:16px;padding:16px;color:var(--ink);margin-bottom:14px}.box>.head{margin-bottom:12px}.box .head h2{margin:0}.column{background:var(--band);border-radius:10px;padding:12px;min-width:0}.column>p{font-size:.92rem}.column>*+*{margin-top:4px}.column>*+:is(.flowline,.chips){margin-top:9px}
 .band{background:var(--you);color:var(--on-you);border-radius:12px;padding:16px 18px;display:grid;gap:10px}.band small{color:inherit;opacity:.85;display:block}.band p,.band strong{color:inherit}.band a{color:inherit;font-weight:600}.band .goals{display:flex;flex-wrap:wrap;gap:5px 24px}
 .verb{margin:0 0 0 18px;padding:9px 0 9px 14px;border-left:3px solid var(--you);color:var(--you);font-weight:650}

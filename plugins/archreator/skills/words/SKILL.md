@@ -32,9 +32,9 @@ other part, says what one of them holds. A whole small model stands in [example.
 | `principles` | What every change is held to, and what it says no to |
 | `people` | Who gets something has `jobs`. An AI that works with them has `ai`: what it decides alone, what never, and who decides the rest |
 | `services` | What people get. One service with its parts in `offers`, until people come for things that have nothing to do with each other |
-| `processes` | A verb first: *Repair a bike*. What starts it, what it gives, and steps in which somebody does something. Where there are many, two to five wider ones hold them (`part_of`) |
+| `processes` | A verb first: *Repair a bike*. What starts it, what it gives, and steps in which somebody does something. Where there are many, two to five wider ones hold them (`part_of`), and `hands` says what one gives to the next |
 | `rules` | One sentence that somebody can follow, and what happens where it is not. Then why, and an example with made-up names. With several cases, a table as well: the sentence says it, and the table proves it |
-| `data` | What has to be known, not how it is stored. What belongs to exactly one other thing is an attribute of that thing. Its states in people's words, each beside the software's |
+| `data` | What has to be known, not how it is stored. What belongs to exactly one other thing is an attribute of that thing, and `nested` says what is inside one that has pieces of its own. Its states in people's words, each beside the software's |
 | `abilities` | A noun: *Wheel building* |
 | `parts` | What it does for people, then its files |
 | `next` | A state to reach, never a project and never a date |
@@ -54,6 +54,21 @@ page of the change says where each one went.
 | `until:` | What is there today and goes with that change or step |
 
 Nothing keeps a place for later: no *to be defined*, no empty heading.
+
+## Words of your own
+
+Look first for a word that is there already. Where there is none, it goes into `architecture/words.yaml`, under the part it
+belongs to, with what it means:
+
+```yaml words
+data:
+  steward: Who answers a question about it
+  region: { is: oneOf, options: [North, South], must: yes, says: Where it may be kept }
+```
+
+From then on the check asks for it, the page shows it and `words` explains it. A word under `all:` holds in every part, and
+`facts:` names more of what the software's reader may print. An organisation keeps this file once, and each of its projects has
+an exact copy.
 
 ## The file
 

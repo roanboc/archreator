@@ -51,6 +51,7 @@ Each when the model has something to say there.
 | `planned` | the number of a change, or the id of a next step | Still to come, with what brings it |
 | `until` | the number of a change, or the id of a next step | There today, with what takes it away |
 | `offered` | yes | Open to the other domains. Left out, it serves only its own |
+| `shared` | yes, or a name | It stands in the larger model too, since others there depend on it: `yes`, or the name it has there |
 | `was` | texts | What it was called before: an old name or number, or the thing it replaces. Whoever holds an older record still finds it |
 | `unsure` | text | What nobody has confirmed about it yet. The page shows it, and the check asks no more of it |
 | `source` | text | Where this is known from: who said it and when, or a file of the project |
@@ -222,6 +223,9 @@ The same words as [`app`](#app).
 | `starts` **·** | text | What starts it |
 | `needs` | text | What has to be there before it can start |
 | `gives` **·** | text | What is there once it is done |
+| `hands` | list | What it hands on to other processes |
+| `hands` › `to` **·** | `processes` id | The process that gets it |
+| `hands` › `what` **·** | text | The thing that is handed on |
 | `owner` **·** | `people` id | Who answers for it |
 | `rules` | `rules` ids | The rules that hold from its first step to its last |
 | `measures` | `measures` ids | The measures that tell how well it goes |
@@ -291,6 +295,14 @@ The same words as [`app`](#app).
 | `states` | words, each with the software's | The states it goes through, each as people say it and as the software does |
 | `attributes` | texts | What is written down about each one |
 | `examples` | lists of values | Examples that are made up, each with a value under every attribute |
+| `nested` | list | What an attribute holds, where it has pieces of its own, such as a document or JSON |
+| `nested` › `of` **·** | text | The attribute that holds it |
+| `nested` › `for` | text | The kinds that have this piece; left out, every one has it |
+| `nested` › `name` **·** | text | What this piece of it is called |
+| `nested` › `key` | name in the software | What the software calls it |
+| `nested` › `many` | yes | There may be several |
+| `nested` › `fields` **·** | texts | What is written down in it |
+| `nested` › `example` | texts | An example that is made up, with a value for each |
 | `ties` | list | What joins it to other data |
 | `ties` › `says` **·** | text | The words between the two, read from this one, such as `is made for` |
 | `ties` › `to` **·** | `data` id | The data at the other end |

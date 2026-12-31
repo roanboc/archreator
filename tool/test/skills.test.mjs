@@ -6,7 +6,7 @@ import { dirname, join, normalize } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse, stringify } from "yaml";
-import { read } from "../src/model.mjs";
+import { ownWords, read } from "../src/model.mjs";
 import { checked, project } from "./shop.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -85,6 +85,8 @@ test("each piece of a model that a document shows is one the check takes", () =>
     for (const [, yaml] of text(f).matchAll(/```yaml\n([\s\S]*?)```/g)) shown.push([f, parse(yaml)]);
   }
   assert.ok(shown.length >= 6, `${shown.length} found`);
+  const [, own] = text("plugins/archreator/skills/words/SKILL.md").match(/```yaml words\n([\s\S]*?)```/);
+  assert.deepEqual(ownWords([{ at: "architecture/words.yaml", text: own }]), []);
   for (const [f, said] of shown) {
     // a list of things shown alone says what each of them is by the words it uses
     const model = Array.isArray(said) ? { [said[0].ai ? "people" : "rules"]: said } : said;

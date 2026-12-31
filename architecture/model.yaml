@@ -38,7 +38,8 @@ app:
       rules_out: A word somebody has to look up before they can say yes.
   stage: {now: Production}
   risks:
-    - {name: Size, says: "A made-up model of 800 things is checked in half a second. Nobody has worked in a real one of more than 115 yet."}
+    - {name: Size, says: "A made-up model of 800 things is checked in half a second. The largest real one so far has 138."}
+    - {name: Words of your own, says: "One organisation has written some, for one application. Nobody has kept them over several projects yet."}
     - {name: Other agents, says: "The skills install in all four hosts. One agent has followed them from a request to the end, and it was the one that wrote them."}
     - {name: Moving an old project, says: "Its own two models have moved from the old form, and a small made-up shop. No project of somebody else has."}
   leaves_out:
@@ -50,6 +51,7 @@ app:
       name: Starting points for one platform build on it
       says: "What is general stands here once, and what is for one platform stands with that platform."
       goals: starts-without-a-tool
+      state: reached
 
 goals:
   - id: read-by-agents
@@ -148,6 +150,7 @@ services:
         asks:
           - {says: Set up ArChreator here., how: "The agent asks three things, sets up the files, and talks it through one theme at a time."}
           - {says: Describe what this project already does., how: "It reads what is there, says where each fact comes from, and asks only what a person knows."}
+          - {says: Each of our projects has to say who pays for it., who: requester, how: "The word goes into a file that all of them share, and from then on the check asks for it.", tested_by: "a project adds words of its own, and they are held, shown and explained like the others"}
         was: BSVC2
       - id: changing
         name: Changing
@@ -180,6 +183,9 @@ processes:
     offer: getting-started
     starts: Somebody hears of it
     gives: An agent that has the seven skills
+    hands:
+      - {to: start-a-model, what: The seven skills}
+      - {to: describe-what-runs, what: The seven skills}
     owner: maintainer
     steps:
       - {id: look, name: See what it does, who: requester, also: outside-reader}
@@ -192,6 +198,7 @@ processes:
     offer: describing
     starts: "An idea, and nothing written"
     gives: "A first model, and the wish that started it as the next change"
+    hands: {to: make-a-change, what: The wish that started it}
     owner: requester
     was: [BPROC1, BPROC1.1, BPROC1.2, BPROC1.3]
     steps:
@@ -207,6 +214,7 @@ processes:
     offer: [describing, checking]
     starts: "Something runs, and its model is missing or no longer true"
     gives: A model that says what runs today
+    hands: {to: make-a-change, what: What should be different}
     owner: requester
     was: [BPROC1.5, BPROC3, BPROC3.1]
     steps:
@@ -223,6 +231,7 @@ processes:
     offer: [changing, checking]
     starts: The Requester asks for something
     gives: "Software that does it, and a model that still says what is true"
+    hands: {to: learn-from-use, what: Where the method was silent}
     owner: requester
     rules: [three-stops, only-a-yes-counts, file-and-software-agree]
     was: [BPROC2, BPROC2.1, BPROC2.2, BPROC2.3, BPROC3.2]
@@ -267,6 +276,7 @@ processes:
     offer: changing
     starts: "Changes keep coming, and nothing says which matters more"
     gives: "States to reach, in an order that somebody confirmed"
+    hands: {to: make-a-change, what: The next state to reach}
     owner: requester
     was: [BPROC5, BPROC5.1, BPROC1.4]
     steps:
@@ -403,6 +413,13 @@ data:
     class: Public
     ties: {says: shapes, to: model-file, ends: ["1", many]}
     was: [DOBJ1, DOBJ1.1, DOBJ1.2, DOBJ1.3]
+  - id: own-words
+    name: Words of your own
+    says: "What an organisation wants to know of each project beside what the method asks, part by part."
+    kept_in: "One place that the organisation chooses, and an exact copy in each project"
+    owner: requester
+    class: The project decides
+    ties: {says: are added to, to: the-method, ends: [many, "1"]}
 
 parts:
   - id: skills
@@ -421,9 +438,9 @@ parts:
     was: [ACMP8, ACMP9]
   - id: table-of-words
     name: The table of words
-    says: "What a model may say. The check, the page and the reference are all read from it."
+    says: "What a model may say, with the words that a project adds. The check, the page and the reference are all read from it."
     serves: [start-a-model, make-a-change]
-    keeps: the-method
+    keeps: [the-method, own-words]
     code: [tool/src/words.mjs, tool/src/wording.mjs, tool/reference.mjs]
     commands: words
   - id: the-check
