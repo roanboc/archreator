@@ -1,0 +1,26 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tool
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: npm ci
+      - run: npm test
+      - name: The method's own model holds, and matches its software
+        run: npm run own -- ${BASE:+--since "origin/$BASE"}
+        env:
+          BASE: ${{ github.base_ref }}

@@ -1,6 +1,6 @@
 // Written by film/tools/voice.py from the voiced lines. Do not edit by hand.
 window.FILM_TIMELINE = {
- "duration": 119.168,
+ "duration": 128.216,
  "scenes": {
   "gap": [
    0.0,
@@ -16,11 +16,11 @@ window.FILM_TIMELINE = {
   ],
   "repo": [
    76.026,
-   109.388
+   118.436
   ],
   "end": [
-   109.388,
-   119.168
+   118.436,
+   128.216
   ]
  },
  "lines": [
@@ -128,63 +128,63 @@ window.FILM_TIMELINE = {
   },
   {
    "key": "repo/3",
-   "text": "The architecture folder holds the picture, in numbered folders, in the order the questions are asked.",
+   "text": "One more file holds the picture, in plain words. It says each thing once.",
    "start": 83.322,
-   "end": 88.964
+   "end": 87.863
   },
   {
    "key": "repo/4a",
-   "text": "One: why the business exists.",
-   "start": 89.364,
-   "end": 91.124
+   "text": "Why it exists.",
+   "start": 88.263,
+   "end": 89.244
   },
   {
    "key": "repo/4b",
-   "text": "Two: who does what.",
-   "start": 91.324,
-   "end": 92.466
+   "text": "Who it is for, and what they get.",
+   "start": 90.844,
+   "end": 92.535
   },
   {
    "key": "repo/4c",
-   "text": "Three: what it needs to know.",
-   "start": 92.666,
-   "end": 94.139
+   "text": "Who does what, and what must always hold.",
+   "start": 93.835,
+   "end": 95.989
   },
   {
    "key": "repo/4d",
-   "text": "Four: what software does it.",
-   "start": 94.339,
-   "end": 95.876
+   "text": "What has to be known.",
+   "start": 97.589,
+   "end": 98.615
   },
   {
    "key": "repo/4e",
-   "text": "Five: where it runs.",
-   "start": 96.076,
-   "end": 97.234
+   "text": "And the software that does it.",
+   "start": 100.615,
+   "end": 101.913
   },
   {
    "key": "repo/5",
-   "text": "Beside them, one short note for every change: what changed, why, and who confirmed it.",
-   "start": 97.634,
-   "end": 102.778
+   "text": "Beside it, one short note for every change: why, what was decided, and who said yes.",
+   "start": 103.613,
+   "end": 108.848
   },
   {
    "key": "repo/6",
-   "text": "Three small checks keep it honest.",
-   "start": 103.178,
-   "end": 104.935
+   "text": "One check holds that file to the software. Where the two no longer match, it says so.",
+   "start": 109.248,
+   "end": 113.888
   },
   {
    "key": "repo/7",
-   "text": "Previews and briefs are made when you ask, and thrown away.",
-   "start": 105.335,
-   "end": 108.388
+   "text": "The pages you look at are made when you ask, and thrown away.",
+   "start": 114.288,
+   "end": 117.436
   },
   {
    "key": "end/1",
    "text": "ArChreator is free and open source. Install it in your coding agent, and say your first idea.",
-   "start": 109.388,
-   "end": 115.568
+   "start": 118.436,
+   "end": 124.616
   }
  ]
 };

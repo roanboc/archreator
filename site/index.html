@@ -29,7 +29,7 @@
       <a href="#how">How it works</a>
       <a href="#film">The film</a>
       <a href="#see">An example</a>
-      <a href="#where">The repository</a>
+      <a href="#where">The file</a>
       <a class="btn btn-primary" href="./start.html">Get started</a>
     </nav>
   </div>
@@ -45,7 +45,8 @@
         <p class="lede">
           ArChreator turns what you know about your business into a picture
           you can check, before an agent builds from it. You say the idea.
-          You see what it changes. You confirm it. Then it gets built.
+          You see what it changes. You confirm it. Then it gets built, and
+          a check holds the two together.
         </p>
         <div class="actions">
           <a class="btn btn-primary" href="#film">Watch it in two minutes</a>
@@ -61,14 +62,15 @@
         <div class="shown">
           <span class="who">ArChreator shows you what that changes</span>
           <div class="sheet">
-            <div class="picture" id="hero-picture" data-src="./demo/preview.svg">
-              <img src="./demo/preview.svg" width="856" height="738"
-                   alt="A drawing of a bike shop’s business in five bands: why it exists, what it must be good at, who does what, what it needs to know, and the software. New things are marked new, changed things changed." />
-            </div>
+            <picture class="picture">
+              <source srcset="./assets/change-dark.png" media="(prefers-color-scheme: dark)" />
+              <img src="./assets/change.png" width="1440" height="1458"
+                   alt="The work of a bike shop, step by step, today and after the change. Today a customer asks for a slot and the front desk takes the booking. After it, the customer picks a free slot and the booking keeps itself. Today the front desk phones the customer. After it, a rule decides whether a text is sent." />
+            </picture>
             <ul class="tally" aria-label="What the change does">
-              <li class="chip new">6 new</li>
-              <li class="chip changed">3 changed</li>
-              <li class="chip gone">1 connection taken away</li>
+              <li class="chip new">5 new</li>
+              <li class="chip changed">6 changed</li>
+              <li class="chip gone">1 gone</li>
               <li class="chip ask">1 question for you</li>
             </ul>
           </div>
@@ -138,7 +140,7 @@
         </button></li>
         <li><button type="button" aria-pressed="false">
           <h3>It is checked, and you merge</h3>
-          <p>Checks prove the definition still describes what was built. You review once and merge.</p>
+          <p>A check compares what you confirmed with what was built, and names what no longer matches. You review once and merge.</p>
         </button></li>
       </ol>
     </div>
@@ -161,7 +163,7 @@
           <p>An AI agent can build almost anything you ask for. But it only knows what you told it. Where you left a gap, it fills it with a guess, and keeps going. So you get a working version of the wrong thing.</p>
           <p>ArChreator closes that gap first. It turns your idea into a picture of your business that you can check, before anything is built.</p>
           <p>Here is how it goes. You say the idea, in your own words. ArChreator works out what it means for your business: why you want it, who does what, and what you need to know. Then it shows you a picture of what changes, and asks one question at a time. You answer, or you correct it. Round and round, until it reads true. Then you confirm. Your confirmation is what makes it true. Now it hands over: a short note of the change, the software that is needed, and your rules. Your own delivery framework designs the software. A coding agent builds it, and tests it. If the design, or a test, shows that you meant something else, that comes back to you. It is not settled in the code. Checks confirm the picture still matches what was built. You review once, and merge. You end up with two things: the software, and a description of your business that you confirmed. That second one lasts.</p>
-          <p>All of it lives in your repository, as plain text. One file is the front door. Every agent reads it first. The architecture folder holds the picture, in numbered folders, in the order the questions are asked. One: why the business exists. Two: who does what. Three: what it needs to know. Four: what software does it. Five: where it runs. Beside them, one short note for every change: what changed, why, and who confirmed it. Three small checks keep it honest. Previews and briefs are made when you ask, and thrown away.</p>
+          <p>All of it lives in your repository, as plain text. One file is the front door. Every agent reads it first. One more file holds the picture, in plain words. It says each thing once. Why it exists. Who it is for, and what they get. Who does what, and what must always hold. What has to be known. And the software that does it. Beside it, one short note for every change: why, what was decided, and who said yes. One check holds that file to the software. Where the two no longer match, it says so. The pages you look at are made when you ask, and thrown away.</p>
           <p>ArChreator is free and open source. Install it in your coding agent, and say your first idea.</p>
         </div>
       </details>
@@ -174,21 +176,21 @@
       <div class="q"><span class="who">You ask</span><h2>What do I actually see?</h2></div>
       <p class="a">
         This. A made-up bike repair shop asks for online booking, and this is
-        the page its owner is shown before anything is built: what is new,
-        what changed, the one decision that was taken for them, and the one
-        question that is still theirs. <strong>Select anything in the drawing.</strong>
+        the page its owner is shown before anything is built: each step of
+        the work today and after, what else changes, what was decided for
+        them, and the one question that is still theirs.
       </p>
       <p class="a">
-        In Claude it opens beside the conversation as a page only you can
-        see. In any other agent you get the picture or the same thing as a
-        table, and the page opens in your browser.
+        It is made from the file your agent wrote, never drawn by hand. It
+        opens beside the conversation where your agent can show a page.
+        Anywhere else you get a picture of it, or the same as text.
       </p>
       <div class="window">
         <div class="window-bar">
           <span>Shown to the shop’s owner, in the conversation</span>
           <a href="./demo/preview.html">Open it on its own</a>
         </div>
-        <iframe id="example" src="./demo/preview.html" title="An example preview: a bike shop adds online booking" loading="lazy"></iframe>
+        <iframe id="example" src="./demo/preview.html" title="An example: what online booking changes in a bike shop, before and after" loading="lazy"></iframe>
       </div>
     </div>
   </section>
@@ -201,40 +203,41 @@
           <span class="label">The part that lasts</span>
           <h3>Your business, written down and confirmed by you</h3>
           <p>
-            Plain text files in your own repository, readable by people and
-            by any AI agent. Every change keeps them true, so the next idea
-            starts from what you already decided.
+            One file of plain words in your own repository, which people and
+            any AI agent can read and correct. Every change keeps it true, so
+            the next idea starts from what you already decided.
           </p>
           <ul class="layers">
-            <li class="why"><b>Why it exists</b> Goals, pressures, the principles you will not break</li>
-            <li class="good"><b>What it must be good at</b> The abilities the business depends on</li>
-            <li class="does"><b>Who does what</b> What you offer, the roles, the steps, the rules</li>
-            <li class="knows"><b>What it needs to know</b> The information, and who owns it</li>
-            <li class="soft"><b>The software</b> What is needed, and where each piece is specified</li>
-            <li class="runs"><b>Where it runs</b> Only where the business cares</li>
+            <li class="why"><b>Why it exists</b> What hurts today, what has to become true, the principles you will not break</li>
+            <li class="does"><b>What people get</b> The services, and who each one is for</li>
+            <li class="does"><b>Who does what</b> The steps of the work, and who takes each one, an AI too</li>
+            <li class="does"><b>What must always hold</b> The rules, each with its reason and an example</li>
+            <li class="knows"><b>What has to be known</b> The data, and who keeps it</li>
+            <li class="soft"><b>What does it</b> The software, piece by piece, with its files</li>
           </ul>
         </div>
         <div class="keep">
           <span class="label">And</span>
           <h3>The software, built and tested</h3>
           <p>
-            Built by your coding agent, from a design your own delivery
-            framework wrote, with your rules carried into it. Afterwards
-            ArChreator checks that what was built is what you confirmed.
+            Built by your coding agent, with the tools your project already
+            uses. One check then holds what you confirmed to what was built,
+            on your computer and on every pull request.
           </p>
           <ul class="checks">
-            <li>Every link leads somewhere</li>
-            <li>Every reference names something real</li>
-            <li>Every page talks about your business</li>
-            <li>Every piece of software says where it is specified</li>
+            <li>Every name leads somewhere</li>
+            <li>Every goal has a way to know it was reached</li>
+            <li>Every page, table and permission it names is in the software</li>
+            <li>Every change says who confirmed it</li>
           </ul>
         </div>
       </div>
       <p class="a" style="margin-top:1.8rem">
         And you can read all of it on one page, in your own words. This is
-        the bike shop after its change. In Claude it opens beside the
-        conversation as a page only you can see, which is how a business with
-        a private repository shows this to its own people.
+        the bike shop after its change. <strong>Press anything in it.</strong>
+        It opens simple, and one switch shows what proves it. The page is a
+        single file, so you can send it to people who will never open your
+        repository.
       </p>
       <div class="window">
         <div class="window-bar">
@@ -250,30 +253,35 @@
     <div class="wrap">
       <div class="q"><span class="who">You ask</span><h2>Where does it all live?</h2></div>
       <p class="a">
-        In your repository, in folders numbered in the order the questions
-        are asked. A folder appears when there is something to put in it.
-        Pick one.
+        In your repository, as plain text: one file for all of it, and a
+        short note for each change. A part of the file is there once it has
+        something to say. Pick one.
       </p>
       <div class="repo">
-        <ul class="tree" aria-label="The folders of a project">
+        <ul class="tree" aria-label="What a project holds">
           <li class="root">your-project/</li>
           <li><ul>
             <li><button type="button" data-for="at-agents"><span class="dot you"></span>AGENTS.md</button></li>
             <li><button type="button" data-for="at-front"><span class="dot"></span>architecture/</button>
               <ul>
-                <li><button type="button" data-for="at-design"><span class="dot none"></span>0_business-design/</button></li>
-                <li><button type="button" data-for="at-strategy"><span class="dot why"></span>1_strategy/</button></li>
-                <li><button type="button" data-for="at-business"><span class="dot does"></span>2_business/</button></li>
-                <li><button type="button" data-for="at-information"><span class="dot knows"></span>3_information/</button></li>
-                <li><button type="button" data-for="at-application"><span class="dot soft"></span>4_application/</button></li>
-                <li><button type="button" data-for="at-technology"><span class="dot runs"></span>5_technology/</button></li>
-                <li><button type="button" data-for="at-scope"><span class="dot"></span>scope/</button></li>
+                <li><button type="button" data-for="at-model"><span class="dot"></span>model.yaml</button>
+                  <ul>
+                    <li><button type="button" data-for="at-need"><span class="dot why"></span>organisation, or app</button></li>
+                    <li><button type="button" data-for="at-goals"><span class="dot why"></span>goals</button></li>
+                    <li><button type="button" data-for="at-people"><span class="dot does"></span>people</button></li>
+                    <li><button type="button" data-for="at-services"><span class="dot does"></span>services</button></li>
+                    <li><button type="button" data-for="at-processes"><span class="dot does"></span>processes</button></li>
+                    <li><button type="button" data-for="at-rules"><span class="dot does"></span>rules</button></li>
+                    <li><button type="button" data-for="at-data"><span class="dot knows"></span>data</button></li>
+                    <li><button type="button" data-for="at-parts"><span class="dot soft"></span>parts</button></li>
+                  </ul>
+                </li>
+                <li><button type="button" data-for="at-changes"><span class="dot"></span>changes/</button></li>
                 <li><button type="button" data-for="at-decisions"><span class="dot"></span>decisions/</button></li>
-                <li><button type="button" data-for="at-relationships"><span class="dot"></span>relationships.md</button></li>
+                <li><button type="button" data-for="at-tool"><span class="dot"></span>archreator.mjs</button></li>
               </ul>
             </li>
-            <li><button type="button" data-for="at-scripts"><span class="dot"></span>scripts/</button></li>
-            <li><button type="button" data-for="at-work"><span class="dot none"></span>.archreator/work/</button></li>
+            <li><button type="button" data-for="at-pages"><span class="dot none"></span>.archreator/</button></li>
           </ul></li>
         </ul>
 
@@ -281,80 +289,123 @@
           <article id="at-agents">
             <p class="path">AGENTS.md</p>
             <h3>The front door for any agent</h3>
-            <p>Every coding agent reads this file first. It says who decides, how much of the business is described, and which delivery framework builds the software.</p>
-            <p class="eg"><span class="label">In the bike shop</span>The owner decides. The shop is described as one small business. No delivery framework yet.</p>
+            <p>Every coding agent reads this file first. It holds one rule, who says yes, the commands, and how the software is built.</p>
+            <div class="eg"><span class="label">The rule</span><pre><span>A change is said in the model first, shown, and confirmed. Then it is built.</span></pre></div>
           </article>
           <article id="at-front">
-            <p class="path">architecture/README.md</p>
-            <h3>The front page of your business</h3>
-            <p>One line per folder below: filled in, kept somewhere else, left out on purpose, or a gap you know about. Nothing is silently missing.</p>
-            <p class="eg"><span class="label">In the bike shop</span>Strategy, business and information are filled in. Where it runs is left out: nothing depends on it.</p>
+            <p class="path">architecture/</p>
+            <h3>What it is, and why</h3>
+            <p>One file for all of it, a note for each change, and the one tool that checks them and makes the pages. Nothing else is needed: no server, no account, no database.</p>
           </article>
-          <article id="at-design">
-            <p class="path">architecture/0_business-design/</p>
-            <h3>Who it is for, and how it pays its way</h3>
-            <p>Two one-page canvases: your customers and what you offer them, and how the business works as a whole. Used when you describe a whole business, skipped for a single application.</p>
-            <p class="eg"><span class="label">In the bike shop</span>People who ride to work and cannot be without their bike for long.</p>
+          <article id="at-model">
+            <p class="path">architecture/model.yaml</p>
+            <h3>All of it, each thing said once</h3>
+            <p>Everything else names a thing by its id and never repeats what it says, so there is one place to correct. When the file gets long, it splits into several.</p>
+            <p>What is still to come says so. So does what nobody has confirmed yet.</p>
           </article>
-          <article id="at-strategy">
-            <p class="path">architecture/1_strategy/</p>
-            <h3>Why it exists</h3>
-            <p>Your goals, what presses on you, the principles you will not break, and what the business must be good at. Every later change is judged against this.</p>
-            <p class="eg"><span class="label">In the bike shop</span>Nobody waits on the phone. A customer is asked for their details once.</p>
+          <article id="at-need">
+            <p class="path">model.yaml › organisation</p>
+            <h3>What it is, and the need it answers</h3>
+            <p>For something you build, this part is called <code>app</code>. The principles you will not break stand here too: every later change is held against them.</p>
+            <div class="eg"><span class="label">In the bike shop</span><pre><span>organisation:</span>
+<span>  id: corner-bikes</span>
+<span>  name: Corner Bikes</span>
+<span>  says: A neighbourhood shop that repairs bicycles.</span>
+<span>  need:</span>
+<span>    says: A bike is ready on the day promised, and nobody has to ask.</span></pre></div>
           </article>
-          <article id="at-business">
-            <p class="path">architecture/2_business/</p>
+          <article id="at-goals">
+            <p class="path">model.yaml › goals</p>
+            <h3>What has to become true</h3>
+            <p>Three to five, each with what will show that it was reached.</p>
+            <div class="eg"><span class="label">In the bike shop</span><pre><span>  - id: book-any-time</span>
+<span>    name: A customer can book without calling</span>
+<span>    says: Half the people who want a slot try when the shop is shut.</span>
+<span>    shown_by: The bookings made while the shop is shut.</span></pre></div>
+          </article>
+          <article id="at-people">
+            <p class="path">model.yaml › people</p>
+            <h3>Who it is for, and who does the work</h3>
+            <p>An AI that does part of the work stands here as well, with what it may decide alone, what it never decides, and the person who decides the rest.</p>
+            <div class="eg"><span class="label">In the bike shop</span><pre><span>  - id: mechanic</span>
+<span>    name: Mechanic</span>
+<span>    says: Finds the fault, fixes it and says when it is done.</span></pre></div>
+          </article>
+          <article id="at-services">
+            <p class="path">model.yaml › services</p>
+            <h3>What people get</h3>
+            <p>Few, and named the way people ask for them. Each says who it is for and which goals it serves.</p>
+            <div class="eg"><span class="label">In the bike shop</span><pre><span>  - id: bike-repair</span>
+<span>    name: Bike repair</span>
+<span>    says: A bike that rides again, on the day promised.</span>
+<span>    for: customer</span></pre></div>
+          </article>
+          <article id="at-processes">
+            <p class="path">model.yaml › processes</p>
             <h3>Who does what</h3>
-            <p>What you offer, who does the work, in which steps, under which rules. The people who use an AI agent and the agents themselves are both written down, with what each may decide alone.</p>
-            <p class="eg"><span class="label">In the bike shop</span>Repair booking, done by the front desk. A text is sent only to a customer who agreed to it.</p>
+            <p>The work, step by step: who takes each step, with which data and under which rule.</p>
+            <div class="eg"><span class="label">In the bike shop</span><pre><span>  - id: repair-a-bike</span>
+<span>    name: Repair a bike</span>
+<span>    says: The mechanic finds the fault, fixes it and says that it is ready.</span>
+<span>    services: bike-repair</span>
+<span>    offer: the-repair</span>
+<span>    starts: The bike is brought in</span>
+<span>    gives: A bike that rides again</span>
+<span>    owner: mechanic</span></pre></div>
           </article>
-          <article id="at-information">
-            <p class="path">architecture/3_information/</p>
-            <h3>What it needs to know</h3>
-            <p>The information the business runs on, what each piece holds, and who uses it.</p>
-            <p class="eg"><span class="label">In the bike shop</span>Customer: name, phone number, and whether they agreed to be texted.</p>
+          <article id="at-rules">
+            <p class="path">model.yaml › rules</p>
+            <h3>What must always hold</h3>
+            <p>One sentence that a person can keep, why it is there, and an example. The check can try a rule on the software, case by case.</p>
+            <div class="eg"><span class="label">In the bike shop</span><pre><span>  - id: texted-if-agreed</span>
+<span>    name: A customer gets a text only if they agreed to it. If not, the front desk phones.</span>
+<span>    held: does</span>
+<span>    why: People who get messages they did not ask for stop coming back.</span>
+<span>    example: Ana ticked the box and gets a text. Ben did not, so the front desk phones Ben.</span></pre></div>
           </article>
-          <article id="at-application">
-            <p class="path">architecture/4_application/</p>
-            <h3>What software does it</h3>
-            <p>A list, one line per piece of software: what it serves, where it is specified, which code it is. The design itself belongs to your delivery framework, and this line points to it.</p>
-            <p class="eg"><span class="label">In the bike shop</span>The booking page serves Repair booking. Not built yet, and it says so.</p>
+          <article id="at-data">
+            <p class="path">model.yaml › data</p>
+            <h3>What has to be known</h3>
+            <p>The data by its everyday name, the states it goes through, and where the software keeps it.</p>
+            <div class="eg"><span class="label">In the bike shop</span><pre><span>  - id: customer-details</span>
+<span>    name: Customer details</span>
+<span>    says: "A name, a phone number, and whether they agreed to be texted."</span>
+<span>    tables: customers</span></pre></div>
           </article>
-          <article id="at-technology">
-            <p class="path">architecture/5_technology/</p>
-            <h3>Where it runs</h3>
-            <p>Only where the business cares: a law about where data is kept, a hosting contract, who pays.</p>
-            <p class="eg"><span class="label">In the bike shop</span>Empty. Nothing about the shop depends on where its software runs.</p>
+          <article id="at-parts">
+            <p class="path">model.yaml › parts</p>
+            <h3>What does it</h3>
+            <p>The software, piece by piece: what each piece is for, and which files it is. When a file goes and this line stays, the check says so.</p>
+            <div class="eg"><span class="label">In the bike shop</span><pre><span>  - id: text-sender</span>
+<span>    name: The text sender</span>
+<span>    says: Tells the customer that the bike is ready.</span>
+<span>    serves: hand-it-back</span>
+<span>    code: booking/texts.mjs</span></pre></div>
           </article>
-          <article id="at-scope">
-            <p class="path">architecture/scope/</p>
+          <article id="at-changes">
+            <p class="path">architecture/changes/</p>
             <h3>One short note per change</h3>
-            <p>What changed, why, what was left out on purpose, and who confirmed it. Numbered in order, so the history of your decisions reads like a diary.</p>
-            <p class="eg"><span class="label">In the bike shop</span>1. Book a repair online.</p>
+            <p>Why, what was decided for you, and who said yes, when, and after seeing what. Numbered in order, so your decisions read like a diary.</p>
+            <div class="eg"><span class="label">In the bike shop, change 1</span><pre><span>| Who | When | What they saw |</span>
+<span>| --- | ---- | ------------- |</span>
+<span>| The owner of the shop | 3 March 2026 | The page of this change, before and after |</span></pre></div>
           </article>
           <article id="at-decisions">
             <p class="path">architecture/decisions/</p>
-            <h3>A single call, written down</h3>
-            <p>One decision that matters but is smaller than a change, kept so nobody argues it again. Most often it is how much an AI agent may decide by itself.</p>
-            <p class="eg"><span class="label">In the bike shop</span>The text sender may text a customer without asking the front desk.</p>
+            <h3>A choice somebody will ask about later</h3>
+            <p>Such as a technology, or how far an AI may go. Each has a page of its own, with what was turned down, so nobody argues it again.</p>
           </article>
-          <article id="at-relationships">
-            <p class="path">architecture/relationships.md</p>
-            <h3>What connects to what</h3>
-            <p>Every connection between two things, written once. It is what lets a tool answer the question that matters before a change: what else does this touch?</p>
-            <p class="eg"><span class="label">In the bike shop</span>The booking page serves Repair booking.</p>
+          <article id="at-tool">
+            <p class="path">architecture/archreator.mjs</p>
+            <h3>The check, and what makes the pages</h3>
+            <p>One file that needs Node and nothing else. It works without the plugin and without a network, for people and for any agent.</p>
+            <div class="eg"><span class="label">In the bike shop</span><pre><span>$ node architecture/archreator.mjs check</span>
+<span>21 things in 1 file, and every name leads somewhere.</span></pre></div>
           </article>
-          <article id="at-scripts">
-            <p class="path">scripts/</p>
-            <h3>Three checks you can run yourself</h3>
-            <p>They need nothing installed and no network. Every link leads somewhere, every reference names something real, and every page talks about your business.</p>
-            <p class="eg"><span class="label">On every change</span>All three run before anything is merged.</p>
-          </article>
-          <article id="at-work">
-            <p class="path">.archreator/work/</p>
-            <h3>Throwaway pages</h3>
-            <p>Previews of a change, a brief that answers one question, a PDF for somebody who will never open the repository. Made on request and never saved. Delete the folder and nothing is lost.</p>
-            <p class="eg"><span class="label">In the bike shop</span>The preview page above was written here.</p>
+          <article id="at-pages">
+            <p class="path">.archreator/</p>
+            <h3>Pages made when you ask</h3>
+            <p>The page of a change and the page of the whole, as you saw them above. They are made from the file each time and never saved with your work. Delete the folder and nothing is lost.</p>
           </article>
         </div>
       </div>
@@ -365,19 +416,20 @@
     <div class="wrap">
       <div class="q"><span class="who">You ask</span><h2>Does it replace the tools I use?</h2></div>
       <p class="a">
-        No. It runs inside your coding agent and hands over to your delivery
-        framework. It designs no software and builds none.
+        No. It runs inside your coding agent, and hands over to whatever you
+        design software with. It says why, for whom and what must hold. How
+        the software is built stays with the tools that build it.
       </p>
       <div class="pairs">
         <div class="pair">
           <h3>It runs inside</h3>
-          <ul><li>Claude Code</li><li>GitHub Copilot</li><li>Codex CLI</li><li>Gemini CLI</li></ul>
+          <ul><li>Claude Code</li><li>GitHub Copilot</li><li>Codex</li><li>Gemini CLI</li></ul>
           <p>One method, the same in each. A person can follow the same steps by hand: an agent helps, and is never the only way in.</p>
         </div>
         <div class="pair">
           <h3>It hands over to</h3>
-          <ul><li>Spec Kit</li><li>OpenSpec</li><li>Kiro</li><li>BMAD</li><li>arc42 or C4</li><li>your own design notes</li></ul>
-          <p>Whichever you use writes the technical design. ArChreator keeps the list of where each part of it is written, and checks that the list is whole.</p>
+          <ul><li>Spec Kit</li><li>OpenSpec</li><li>Kiro</li><li>BMAD</li><li>your own design documents</li></ul>
+          <p>Whichever you use writes the technical design. It starts from the note of the change and from your principles, and the parts it made are named in your file.</p>
         </div>
       </div>
     </div>
@@ -388,19 +440,18 @@
       <div class="q"><span class="who">You ask</span><h2>How do I start?</h2></div>
       <div class="start">
         <div>
-          <p class="a">In Claude Code, two commands install it and a third sets up your project.</p>
+          <p class="a">In Claude Code, two commands install it. Then say what you want.</p>
           <div class="cmd">
             <pre><code id="install">/plugin marketplace add roanboc/archreator
-/plugin install archreator@archreator
-/archreator:establish-project</code></pre>
+/plugin install archreator@archreator</code></pre>
             <button class="copy" type="button" data-copy="install">Copy</button>
           </div>
         </div>
         <div>
           <ol>
             <li>Install it in your agent. Copilot, Codex and Gemini have their own steps.</li>
-            <li>Say what the project is. It asks, you answer, and thirteen small files land in your repository.</li>
-            <li>Say your first idea.</li>
+            <li>Say <em>I want to build …</em>, or <em>describe what we already have</em>. It asks, you answer, and you see the first page of it.</li>
+            <li>Say your first change.</li>
           </ol>
           <div class="actions" style="margin-top:1.4rem">
             <a class="btn btn-primary" href="./start.html">Steps for every agent</a>

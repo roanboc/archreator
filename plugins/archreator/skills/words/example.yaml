@@ -1,0 +1,148 @@
+# Corner Bikes, a made-up bicycle repair shop.
+
+organisation:
+  id: corner-bikes
+  name: Corner Bikes
+  says: A neighbourhood shop that repairs bicycles.
+  need:
+    says: A bike is ready on the day promised, and nobody has to ask.
+    pains:
+      - says: "Customers phone to ask if their bike is ready: twenty calls on a busy day."
+        answered_by: pick-up-notice
+      - says: "People try to book when the shop is shut: missed calls every evening and every Sunday."
+        answered_by: a-slot
+  principles:
+    - id: details-once
+      name: Details are asked once
+      says: The booking carries them to the workshop and to the pick-up.
+      rules_out: A form at the counter that asks for them again.
+
+goals:
+  - id: ready-as-promised
+    name: A repair is ready when we said
+    says: A late bike is a customer who cannot ride to work.
+    shown_by: The share of bikes ready on the day promised.
+  - id: no-waiting
+    name: Nobody waits on the phone
+    says: The person who answers is also the person at the till.
+    shown_by: The calls on a busy day.
+
+  - id: book-any-time
+    name: A customer can book without calling
+    says: Half the people who want a slot try when the shop is shut.
+    shown_by: The bookings made while the shop is shut.
+
+people:
+  - id: customer
+    name: Customer
+    says: Somebody whose bike needs a repair.
+    role: customer
+    jobs: [Ride again on the day promised]
+    pains:
+      - {says: Not knowing when the bike is ready, relief: A text message when it is done}
+  - id: mechanic
+    name: Mechanic
+    says: Finds the fault, fixes it and says when it is done.
+    role: mechanic
+  - id: front-desk
+    name: Front desk
+    says: Takes bookings and payment, and hands bikes back.
+    role: front_desk
+
+services:
+  - id: bike-repair
+    name: Bike repair
+    says: A bike that rides again, on the day promised.
+    for: customer
+    goals: [ready-as-promised, no-waiting, book-any-time]
+    offers:
+      - {id: a-slot, name: Booking, says: "A slot in the workshop, online at any hour, by phone or at the counter."}
+      - {id: the-repair, name: The repair, says: The fault found and fixed.}
+      - {id: pick-up-notice, name: Pick-up notice, says: The customer hears that the bike is ready.}
+
+processes:
+  - id: book-a-repair
+    name: Book a repair
+    says: The customer picks a free slot, online or with the front desk.
+    services: bike-repair
+    offer: a-slot
+    starts: A bike needs a repair
+    gives: A slot and a day promised
+    owner: front-desk
+    steps:
+      - {id: ask, name: Pick a free slot, who: customer, also: front-desk, allowed: book, page: book, data: {thing: free-slots, does: reads}}
+      - id: book
+        name: Keep the booking
+        by: auto
+        data:
+          - {thing: booking, does: creates, to: Booked}
+          - {thing: customer-details, does: creates}
+  - id: repair-a-bike
+    name: Repair a bike
+    says: The mechanic finds the fault, fixes it and says that it is ready.
+    services: bike-repair
+    offer: the-repair
+    starts: The bike is brought in
+    gives: A bike that rides again
+    owner: mechanic
+    steps:
+      - {id: find, name: Find the fault, who: mechanic, data: {thing: booking, does: reads}}
+      - {id: fix, name: Fix it, who: mechanic}
+      - {id: done, name: Say it is ready, who: mechanic, allowed: change_booking, data: {thing: booking, does: changes, from: Booked, to: Ready}}
+  - id: hand-it-back
+    name: Hand the bike back
+    says: The customer hears by text, then the front desk takes payment and hands the bike over.
+    services: bike-repair
+    offer: pick-up-notice
+    starts: The bike is ready
+    gives: The customer rides home
+    owner: front-desk
+    steps:
+      - {id: tell, name: Tell the customer, by: rule, rule: texted-if-agreed, data: {thing: customer-details, does: reads}}
+      - {id: hand-over, name: Take payment and hand it over, who: front-desk, allowed: change_booking, data: {thing: booking, does: changes, from: Ready, to: Handed back}}
+
+rules:
+  - id: texted-if-agreed
+    name: A customer gets a text only if they agreed to it. If not, the front desk phones.
+    held: does
+    why: People who get messages they did not ask for stop coming back.
+    example: Ana ticked the box and gets a text. Ben did not, so the front desk phones Ben.
+    about: customer-details
+    table:
+      asks: How does the customer hear that the bike is ready?
+      needs: Agreed to be texted
+      gives: What happens
+      rows:
+        - {when: ["Yes"], then: [A text is sent]}
+        - {when: ["No"], then: [The front desk phones]}
+
+data:
+  - id: booking
+    name: Booking
+    says: The bike, the fault and the day promised.
+    tables: bookings
+    states: {Booked: booked, Ready: ready, Handed back: handed_back}
+    ties:
+      - {says: is made by, to: customer-details, ends: [many, 1]}
+  - id: customer-details
+    name: Customer details
+    says: "A name, a phone number, and whether they agreed to be texted."
+    tables: customers
+  - id: free-slots
+    name: Free slots
+    says: The times the workshop can still take a bike.
+    tables: free_slots
+
+parts:
+  - id: booking-page
+    name: The booking page
+    says: "Shows the free slots and takes a booking, at any hour."
+    serves: book-a-repair
+    keeps: [booking, customer-details, free-slots]
+    pages: book
+    code: [booking/page.html, booking/server.mjs]
+  - id: text-sender
+    name: The text sender
+    says: Tells the customer that the bike is ready.
+    serves: hand-it-back
+    code: booking/texts.mjs

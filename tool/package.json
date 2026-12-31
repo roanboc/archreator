@@ -1,0 +1,19 @@
+{
+  "name": "archreator",
+  "version": "0.11.0",
+  "description": "What a project is and why, in one file of plain words, held to the software it describes",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "pictures": "node pictures.mjs",
+    "test": "node --test",
+    "own": "node facts.mjs | node ../plugins/archreator/skills/start/project/architecture/archreator.mjs check --root .. --facts -"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "yaml": "2.9.1"
+  }
+}

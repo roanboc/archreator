@@ -32,15 +32,15 @@
     { "id": "repo", "lines": [
       { "id": "1", "text": "All of it lives in your repository, as plain text." },
       { "id": "2", "text": "One file is the front door. Every agent reads it first." },
-      { "id": "3", "text": "The architecture folder holds the picture, in numbered folders, in the order the questions are asked." },
-      { "id": "4a", "text": "One: why the business exists.", "gap": 0.2 },
-      { "id": "4b", "text": "Two: who does what.", "gap": 0.2 },
-      { "id": "4c", "text": "Three: what it needs to know.", "gap": 0.2 },
-      { "id": "4d", "text": "Four: what software does it.", "gap": 0.2 },
-      { "id": "4e", "text": "Five: where it runs." },
-      { "id": "5", "text": "Beside them, one short note for every change: what changed, why, and who confirmed it." },
-      { "id": "6", "text": "Three small checks keep it honest." },
-      { "id": "7", "text": "Previews and briefs are made when you ask, and thrown away." }
+      { "id": "3", "text": "One more file holds the picture, in plain words. It says each thing once." },
+      { "id": "4a", "text": "Why it exists.", "gap": 1.6 },
+      { "id": "4b", "text": "Who it is for, and what they get.", "gap": 1.3 },
+      { "id": "4c", "text": "Who does what, and what must always hold.", "gap": 1.6 },
+      { "id": "4d", "text": "What has to be known.", "gap": 2.0 },
+      { "id": "4e", "text": "And the software that does it.", "gap": 1.7 },
+      { "id": "5", "text": "Beside it, one short note for every change: why, what was decided, and who said yes." },
+      { "id": "6", "text": "One check holds that file to the software. Where the two no longer match, it says so." },
+      { "id": "7", "text": "The pages you look at are made when you ask, and thrown away." }
     ] },
     { "id": "end", "lines": [
       { "id": "1", "text": "ArChreator is free and open source. Install it in your coding agent, and say your first idea." }

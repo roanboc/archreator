@@ -31,7 +31,7 @@ body.film-stage { width: 1920px; height: 1080px; overflow: hidden; position: rel
 .legend .you { background: var(--you-bg); border-color: var(--you); } .legend .arc { background: var(--knows-bg); border-color: var(--knows); }
 .legend .dlv { background: var(--good-bg); border-color: var(--good); } .legend .cod { background: var(--muted-bg); border-color: var(--ink-3); }
 
-/* ---- the repository ---- */
+/* ---- what a project holds ---- */
 #s-repo .tree { position: absolute; left: 80px; top: 150px; width: 700px; padding: 26px 22px; border-radius: 12px; border-width: 2px; font-size: 32px; }
 #s-repo .tree ul { padding-left: 34px; margin-left: 22px; border-left-width: 2px; }
 #s-repo .tree .root { padding: 6px 14px; }
@@ -49,6 +49,10 @@ body.film-stage { width: 1920px; height: 1080px; overflow: hidden; position: rel
 #s-repo .card li::before { content: ""; position: absolute; left: 26px; top: 20px; width: 13px; height: 24px; border: solid var(--ok); border-width: 0 5px 5px 0; transform: rotate(40deg); }
 #s-repo .card li.plain { background: var(--muted-bg); padding-left: 24px; }
 #s-repo .card li.plain::before { display: none; }
+#s-repo .card li.not { background: var(--stop-bg); }
+#s-repo .card li.not::before { top: 32px; width: 24px; height: 0; border-width: 0 0 5px; border-color: var(--stop); transform: none; }
+#s-repo .card pre { display: grid; margin: 0; padding: 26px 30px; border-width: 2px; border-radius: 8px; background: var(--ground); font-size: 30px; line-height: 1.45; white-space: normal; }
+#s-repo .card pre span { white-space: pre-wrap; padding-left: 6ch; text-indent: -6ch; }
 
 /* ---- the last card ---- */
 #s-end .mark { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 40px; }

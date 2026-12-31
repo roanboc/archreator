@@ -1,0 +1,19 @@
+name: Architecture
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Where the project has a reader of its own, hand it over: <your program> | node architecture/archreator.mjs check --facts - ...
+      - name: The model holds together, and matches the software
+        run: node architecture/archreator.mjs check --since "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}

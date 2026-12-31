@@ -69,41 +69,41 @@ All of it lives in your repository, as plain text.
 One file is the front door. Every agent reads it first.
 
 18
-00:01:23.322 --> 00:01:29.114
-The architecture folder holds the picture, in numbered folders, in the order the questions are asked.
+00:01:23.322 --> 00:01:28.013
+One more file holds the picture, in plain words. It says each thing once.
 
 19
-00:01:29.364 --> 00:01:31.274
-One: why the business exists.
+00:01:28.263 --> 00:01:29.394
+Why it exists.
 
 20
-00:01:31.324 --> 00:01:32.616
-Two: who does what.
+00:01:30.844 --> 00:01:32.685
+Who it is for, and what they get.
 
 21
-00:01:32.666 --> 00:01:34.289
-Three: what it needs to know.
+00:01:33.835 --> 00:01:36.139
+Who does what, and what must always hold.
 
 22
-00:01:34.339 --> 00:01:36.026
-Four: what software does it.
+00:01:37.589 --> 00:01:38.765
+What has to be known.
 
 23
-00:01:36.076 --> 00:01:37.384
-Five: where it runs.
+00:01:40.615 --> 00:01:42.063
+And the software that does it.
 
 24
-00:01:37.634 --> 00:01:42.928
-Beside them, one short note for every change: what changed, why, and who confirmed it.
+00:01:43.613 --> 00:01:48.998
+Beside it, one short note for every change: why, what was decided, and who said yes.
 
 25
-00:01:43.178 --> 00:01:45.085
-Three small checks keep it honest.
+00:01:49.248 --> 00:01:54.038
+One check holds that file to the software. Where the two no longer match, it says so.
 
 26
-00:01:45.335 --> 00:01:48.538
-Previews and briefs are made when you ask, and thrown away.
+00:01:54.288 --> 00:01:57.586
+The pages you look at are made when you ask, and thrown away.
 
 27
-00:01:49.388 --> 00:01:55.718
+00:01:58.436 --> 00:02:04.766
 ArChreator is free and open source. Install it in your coding agent, and say your first idea.
