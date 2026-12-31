@@ -1,6 +1,6 @@
 /* What the landing page does when somebody touches it. The page reads whole
-   without any of this: every caption and every folder's note is in the HTML,
-   and the script only decides which one is in front. */
+   without any of this: every caption and every note on a part of the file is
+   in the HTML, and the script only decides which one is in front. */
 (function () {
   'use strict';
 
@@ -54,25 +54,7 @@
     }
   }
 
-  /* ---- the hero's picture: the example the tool really wrote, drawn in
-          this page's colours rather than as a flat image ---- */
-  var picture = document.getElementById('hero-picture');
-  if (picture && window.fetch && location.protocol !== 'file:') {
-    fetch(picture.getAttribute('data-src')).then(function (r) { return r.ok ? r.text() : ''; }).then(function (text) {
-      if (text.indexOf('<svg') !== 0) return;
-      var holder = document.createElement('div');
-      holder.innerHTML = text;
-      var svg = holder.querySelector('svg');
-      if (!svg) return;
-      svg.removeAttribute('width'); svg.removeAttribute('height');
-      svg.setAttribute('role', 'img');
-      svg.querySelectorAll('[tabindex]').forEach(function (g) { g.removeAttribute('tabindex'); g.removeAttribute('role'); });
-      picture.textContent = '';
-      picture.appendChild(svg);
-    }).catch(function () {});
-  }
-
-  /* ---- the repository: pick a folder, read what it is for ---- */
+  /* ---- what a project holds: pick a part, read what it is for ---- */
   var tree = document.querySelector('.tree');
   if (tree) {
     var notes = [].slice.call(document.querySelectorAll('.shelf article'));
@@ -82,7 +64,7 @@
       notes.forEach(function (n) { n.hidden = n.id !== key; });
     };
     picks.forEach(function (b) { b.addEventListener('click', function () { open(b.getAttribute('data-for')); }); });
-    open('at-strategy');
+    open('at-rules');
   }
 
   /* ---- copy a command ---- */
@@ -105,7 +87,10 @@
     };
     example.addEventListener('load', function () {
       fit();
-      try { example.contentDocument.addEventListener('click', function () { setTimeout(fit, 60); }); } catch (e) {}
+      try {
+        example.contentWindow.addEventListener('hashchange', function () { setTimeout(fit, 60); });
+        example.contentDocument.addEventListener('click', function () { setTimeout(fit, 60); });
+      } catch (e) { /* opened from a disk */ }
     });
     window.addEventListener('resize', fit);
     fit();

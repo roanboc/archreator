@@ -1,7 +1,7 @@
 /* Layout: a conversation. A section opens with the visitor's question in a
    bubble, and the answer is a picture on a sheet. Everything hangs from the
-   left edge of one measure. The six layer colours appear only where they
-   mean a layer; violet is the person asking. */
+   left edge of one measure. The layer colours are those of the pages the tool
+   makes, and appear only where they mean a layer; violet is the person asking. */
 
 @font-face { font-family: "Archivo"; src: url("./assets/fonts/archivo.woff2") format("woff2-variations"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("./assets/fonts/atkinson-next.woff2") format("woff2-variations"); font-weight: 200 800; font-display: swap; }
@@ -16,12 +16,9 @@
   --does: #8d7c00; --does-bg: #fffbb5;
   --knows: #0277bd; --knows-bg: #c2f0ff;
   --soft: #01669f; --soft-bg: #9adcf0;
-  --runs: #47752a; --runs-bg: #c9e7b7;
   --stop: #b3261e; --stop-bg: #fbe1e1; --ok: #2f7a1f; --ok-bg: #e2f3da;
   --muted-bg: #efedf4; --wire: #857e96; --band: #f4f2f8;
-  /* the names the generated preview's drawing uses */
-  --accent: var(--you); --new: var(--ok); --new-bg: var(--ok-bg); --changed: #8f5b00; --changed-bg: #fdefc9;
-  --removed: var(--stop); --removed-bg: var(--stop-bg); --same-bg: #f1eff5; --same-line: #b0aabd; --on-tag: #ffffff;
+  --changed: #8f5b00; --changed-bg: #fdefc9;
   --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -37,10 +34,9 @@
     --does: #d6c84a; --does-bg: #3d3a10;
     --knows: #5cc0f2; --knows-bg: #12384a;
     --soft: #4fb3e6; --soft-bg: #0f3344;
-    --runs: #93cf6a; --runs-bg: #22381a;
     --stop: #ff9d94; --stop-bg: #3c1a18; --ok: #8fd07a; --ok-bg: #1f3318;
     --muted-bg: #221e2d; --wire: #8f87a3; --band: #15121c;
-    --changed: #f0c05a; --changed-bg: #3a2c0c; --same-bg: #262130; --same-line: #5a5270; --on-tag: #15121b;
+    --changed: #f0c05a; --changed-bg: #3a2c0c;
     color-scheme: dark;
   }
 }
@@ -52,10 +48,9 @@
   --does: #d6c84a; --does-bg: #3d3a10;
   --knows: #5cc0f2; --knows-bg: #12384a;
   --soft: #4fb3e6; --soft-bg: #0f3344;
-  --runs: #93cf6a; --runs-bg: #22381a;
   --stop: #ff9d94; --stop-bg: #3c1a18; --ok: #8fd07a; --ok-bg: #1f3318;
   --muted-bg: #221e2d; --wire: #8f87a3; --band: #15121c;
-  --changed: #f0c05a; --changed-bg: #3a2c0c; --same-bg: #262130; --same-line: #5a5270; --on-tag: #15121b;
+  --changed: #f0c05a; --changed-bg: #3a2c0c;
   color-scheme: dark;
 }
 
@@ -72,7 +67,7 @@ a { color: var(--you); text-decoration-thickness: 1px; text-underline-offset: 3p
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--you); outline-offset: 3px; border-radius: 3px; }
 code, kbd { font-family: var(--mono); font-size: .9em; background: var(--muted-bg); padding: .1em .35em; border-radius: 4px; }
-pre { font-family: var(--mono); font-size: .92rem; line-height: 1.55; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem; overflow-x: auto; margin: 0 0 1.2rem; }
+pre { font-family: var(--mono); font-size: .92rem; line-height: 1.55; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 1.2rem; }
 pre code { background: none; padding: 0; font-size: inherit; }
 .label { font-family: var(--mono); font-size: .76rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 
@@ -110,8 +105,8 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .shown { min-width: 0; }
 .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; }
 .shown .sheet { padding: .5rem; border-radius: 4px 16px 16px 16px; }
-.shown .picture { overflow: hidden; border-radius: 4px; }
-.shown .picture svg, .shown .picture img { display: block; width: 100%; height: auto; }
+.shown .picture { display: block; overflow: hidden; border-radius: 4px; }
+.shown .picture img { display: block; width: 100%; height: auto; }
 .tally { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem .3rem .3rem; padding: 0; list-style: none; }
 .chip { font-family: var(--mono); font-size: .76rem; font-weight: 600; padding: .2rem .55rem; border-radius: 999px; background: var(--muted-bg); color: var(--ink-2); white-space: nowrap; }
 .chip.new { background: var(--ok-bg); color: var(--ok); } .chip.changed { background: var(--changed-bg); color: var(--changed); }
@@ -206,11 +201,11 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .layers { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: 5px; }
 .layers li { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: .8rem; align-items: center; padding: .5rem .8rem; border-radius: 4px; font-size: .96rem; line-height: 1.35; color: var(--ink); }
 .layers li b { font-family: var(--display); font-weight: 700; font-stretch: 104%; }
-.layers .why { background: var(--why-bg); } .layers .good { background: var(--good-bg); } .layers .does { background: var(--does-bg); }
-.layers .knows { background: var(--knows-bg); } .layers .soft { background: var(--soft-bg); } .layers .runs { background: var(--runs-bg); }
+.layers .why { background: var(--why-bg); } .layers .does { background: var(--does-bg); }
+.layers .knows { background: var(--knows-bg); } .layers .soft { background: var(--soft-bg); }
 @media (max-width: 860px) { .keeps { grid-template-columns: minmax(0, 1fr); } .layers li { grid-template-columns: minmax(0, 1fr); gap: .1rem; } }
 
-/* ---- the repository ---- */
+/* ---- what a project holds ---- */
 .repo { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .tree { list-style: none; margin: 0; padding: .6rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; font-family: var(--mono); font-size: .92rem; }
 .tree ul { list-style: none; margin: 0; padding-left: 1.15rem; border-left: 1px solid var(--rule); margin-left: .75rem; }
@@ -220,8 +215,8 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .tree button[aria-pressed="true"] { background: var(--you-bg); font-weight: 600; }
 .tree button:focus-visible { outline: 2px solid var(--you); outline-offset: 1px; }
 .dot { flex: 0 0 auto; width: .72rem; height: .72rem; border-radius: 2px; background: var(--ink-3); }
-.dot.why { background: var(--why); } .dot.good { background: var(--good); } .dot.does { background: var(--does); }
-.dot.knows { background: var(--knows); } .dot.soft { background: var(--soft); } .dot.runs { background: var(--runs); }
+.dot.why { background: var(--why); } .dot.does { background: var(--does); }
+.dot.knows { background: var(--knows); } .dot.soft { background: var(--soft); }
 .dot.you { background: var(--you); } .dot.none { background: transparent; border: 1.5px dashed var(--ink-3); }
 .shelf { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 1.3rem 1.4rem; min-height: 15rem; position: sticky; top: 76px; }
 .shelf .path { font-family: var(--mono); font-size: .88rem; color: var(--ink-3); margin: 0 0 .5rem; overflow-wrap: anywhere; }
@@ -229,6 +224,8 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .shelf p { font-size: 1.05rem; max-width: 36em; }
 .shelf .eg { border-top: 1px solid var(--rule); padding-top: .8rem; margin: 1.1rem 0 0; font-size: .98rem; }
 .shelf .eg .label { display: block; margin-bottom: .2rem; }
+.shelf .eg pre { display: grid; margin: .5rem 0 0; padding: .8rem 1rem; background: var(--band); font-size: .86rem; white-space: normal; }
+.shelf .eg pre span { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 6ch; text-indent: -6ch; }
 @media (max-width: 820px) {
   .repo { grid-template-columns: minmax(0, 1fr); }
   /* On a phone the note leads and stays in view, so a tap on a folder is answered where the eye is. */
@@ -268,25 +265,12 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: .6rem 2rem; justify-content:
 footer a { color: var(--ink-3); }
 footer p { margin: 0; color: var(--ink-3); }
 
-/* the hero's picture draws itself once, and rests fully drawn */
+/* the conversation at the top arrives once, and then rests */
 @media (prefers-reduced-motion: no-preference) {
   .said { animation: rise .5s ease-out both; }
   .shown { animation: rise .6s ease-out .35s both; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
-
-/* ---- the generated preview's drawing, on this site's ground ---- */
-.pv-bg { fill: transparent; } .pv-band { fill: var(--band); } .pv-heading { fill: var(--ink-2); } .pv-kind { fill: var(--ink-3); }
-.pv-name { fill: var(--ink); } .pv-label { fill: var(--ink-2); } .pv-label-bg { fill: var(--sheet); }
-.pv-edge path { stroke: var(--wire); } .pv-head { fill: var(--wire); }
-.pv-change .pv-node .pv-box { fill: var(--same-bg); stroke: var(--same-line); }
-.pv-change .pv-node.pv-new .pv-box { fill: var(--new-bg); stroke: var(--new); }
-.pv-change .pv-node.pv-changed .pv-box { fill: var(--changed-bg); stroke: var(--changed); }
-.pv-change .pv-node.pv-removed .pv-box { fill: var(--removed-bg); stroke: var(--removed); }
-.pv-node.pv-new .pv-tag-bg { fill: var(--new); } .pv-node.pv-changed .pv-tag-bg { fill: var(--changed); } .pv-node.pv-removed .pv-tag-bg { fill: var(--removed); }
-.pv-tag { fill: var(--on-tag); }
-.pv-edge.pv-new path { stroke: var(--new); } .pv-edge.pv-new .pv-label { fill: var(--new); } .pv-head.pv-new { fill: var(--new); }
-.pv-edge.pv-removed path { stroke: var(--removed); } .pv-edge.pv-removed .pv-label { fill: var(--removed); } .pv-head.pv-removed { fill: var(--removed); }
 
 /* ---- the get-started page ---- */
 main.doc { padding-block: 2.6rem 4rem; }
@@ -296,12 +280,11 @@ main.doc h3 { margin: 1.5rem 0 .5rem; }
 main.doc .lede { font-size: 1.15rem; margin-bottom: 1.5rem; }
 main.doc ul { padding-left: 1.25rem; } main.doc li { margin-bottom: .5rem; color: var(--ink-2); } main.doc li strong { color: var(--ink); }
 main.doc hr { border: none; border-top: 1px solid var(--rule); margin: 3rem 0; }
-.stripes { display: none; }
 .host-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 2.5rem; }
 .host-nav a { display: inline-block; padding: .4rem .85rem; border: 1px solid var(--rule); border-radius: 999px; font-size: .9rem; font-weight: 650; text-decoration: none; color: var(--ink); background: var(--sheet); }
 .host-nav a:hover { border-color: var(--you); color: var(--you); }
 .host { border: 1px solid var(--rule); border-radius: 6px; padding: 1.2rem 1.4rem; margin: 0 0 1.2rem; background: var(--sheet); }
-main.doc .host h3, main.doc .route h3, main.doc .lands h3 { margin-top: 0; }
+main.doc .host h3, main.doc .lands h3 { margin-top: 0; }
 .host h3 { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
 .host h3 .where { font-family: var(--body); font-size: .82rem; font-weight: 500; font-stretch: 100%; color: var(--ink-3); letter-spacing: 0; }
 .host pre { background: var(--ground); margin-bottom: .75rem; }
@@ -313,10 +296,7 @@ table { border-collapse: collapse; width: 100%; margin: 1rem 0 1.5rem; font-size
 th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-2); }
 th { color: var(--ink); font-weight: 650; }
 .note { border-left: 3px solid var(--good); padding: .1rem 0 .1rem 1rem; margin: 1.5rem 0; color: var(--ink-2); }
-.routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0 1rem; }
-.route { border: 1px solid var(--rule); border-radius: 6px; padding: 1.2rem 1.4rem; background: var(--sheet); }
-.route h3 { margin-top: 0; } .route p { margin-bottom: 0; }
 .lands-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
 .lands { border: 1px solid var(--rule); border-radius: 6px; padding: 1.2rem 1.4rem; background: var(--sheet); }
 .lands h3 { margin-top: 0; font-family: var(--mono); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
-.lands ul { padding-left: 1.1rem; margin: 0; } .lands li { font-size: .95rem; }
+.lands ul { padding-left: 1.1rem; margin: 0; } .lands li { font-size: .95rem; } .lands code { overflow-wrap: anywhere; }

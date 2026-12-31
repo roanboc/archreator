@@ -1,32 +1,16 @@
-# Python bytecode from running the checks in scripts/.
-__pycache__/
-*.pyc
+# The libraries the tool is built with
+node_modules/
 
-# Agent-local tooling, not repository content: installed and vendored
-# third-party skills, worktrees, local settings — one directory per host the
-# method runs on. The validators skip these directories too. `.agents/` is
-# where install_skills.py --repo lands, and this repository's own skills are
-# the source it copies from, so a copy of them here is not content.
+# The pages the tool writes
+.archreator/
+
+# What an agent keeps beside a project: installed skills, worktrees, local settings
 .claude/
 .agents/
 .gemini/
 .codex/
 .copilot/
 
-# Where CI clones the pinned AIP skill to run its validators.
-.aip/
-
-# model.json, written by the plugin's model.py export for a consumer that
-# cannot read Markdown. Regenerated on every run, so it is never committed:
-# a derived file that is checked in is a derived file that can go stale.
-.model/
-
-# Where the pre-reset tooling staged its portal and PDF. Nothing writes it
-# any more; ignored so a stale local copy never lands in history.
-.docs/
-
-# Everything the method generates against this repository's own scaffold.
-.archreator/
-
 # The film: voiced lines, frames and the voice model are rebuilt, never committed
 film/build/
+__pycache__/

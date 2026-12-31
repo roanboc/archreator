@@ -1,7 +1,7 @@
 {
   "name": "archreator",
-  "version": "0.10.0",
-  "description": "Enterprise-architecture-first development: model an organization or an application through numbered ArchiMate layers, build directly from the request, and record it in a scope document. The agent stops only for a contradiction, an ambiguity, or something needing authorization, shows you what the change claims in the conversation, and your confirmation is what validates it.",
+  "version": "0.11.0",
+  "description": "Keeps what a project is and why in one file of plain words, held to the software it describes. Your agent says each change in it first, shows you before and after, and builds what you confirmed. It stops only for a contradiction, for two readings, or for a permission you have not given.",
   "author": {
     "name": "roanboc",
     "url": "https://github.com/roanboc"
@@ -12,13 +12,13 @@
   "keywords": [
     "architecture",
     "enterprise-architecture",
-    "archimate",
+    "requirements",
     "method",
     "governance"
   ],
   "interface": {
-    "displayName": "archreator",
+    "displayName": "ArChreator",
     "category": "Productivity",
-    "shortDescription": "Enterprise-architecture-first development, built directly and confirmed in the conversation"
+    "shortDescription": "Say a change, see it before and after, confirm it, and have it built and checked"
   }
 }

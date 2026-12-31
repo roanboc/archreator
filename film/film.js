@@ -91,13 +91,14 @@
   });
   var loopEdges = ['e2', 'e3', 'e4'].map(function (id) { return parts[id].querySelector('path'); });
 
-  /* ---- the repository: one row lit at a time, and its card beside it ---- */
-  var rows = ['r-root', 'r-agents', 'r-arch', 'r-0', 'r-1', 'r-2', 'r-3', 'r-4', 'r-5', 'r-scope', 'r-scripts', 'r-work'];
+  /* ---- what a project holds: one row lit at a time, and its card beside it ---- */
+  var rows = ['r-root', 'r-agents', 'r-arch', 'r-model', 'r-goals', 'r-services', 'r-rules', 'r-data', 'r-parts', 'r-changes', 'r-tool', 'r-pages'];
   rows.forEach(function (id, i) { arrive($(id), L('repo/1', 0.15 + i * 0.07), 0); });
   var lit = [
-    ['repo/1', null, 'c-all'], ['repo/2', 'r-agents', 'c-agents'], ['repo/3', 'r-arch', 'c-arch'],
-    ['repo/4a', 'r-1', 'c-1'], ['repo/4b', 'r-2', 'c-2'], ['repo/4c', 'r-3', 'c-3'], ['repo/4d', 'r-4', 'c-4'], ['repo/4e', 'r-5', 'c-5'],
-    ['repo/5', 'r-scope', 'c-scope'], ['repo/6', 'r-scripts', 'c-scripts'], ['repo/7', 'r-work', 'c-work']
+    ['repo/1', null, 'c-all'], ['repo/2', 'r-agents', 'c-agents'], ['repo/3', 'r-model', 'c-model'],
+    ['repo/4a', 'r-goals', 'c-goals'], ['repo/4b', 'r-services', 'c-services'], ['repo/4c', 'r-rules', 'c-rules'],
+    ['repo/4d', 'r-data', 'c-data'], ['repo/4e', 'r-parts', 'c-parts'],
+    ['repo/5', 'r-changes', 'c-changes'], ['repo/6', 'r-tool', 'c-tool'], ['repo/7', 'r-pages', 'c-pages']
   ].map(function (x, i, all) {
     return { from: L(x[0], -0.12), to: i + 1 < all.length ? L(all[i + 1][0], -0.12) : T.scenes.repo[1] + 1,
              row: x[1] && $(x[1]), card: $(x[2]) };

@@ -1,0 +1,469 @@
+# ArChreator, the method: what it is for, who does what with it, and which files do it.
+
+app:
+  id: archreator
+  name: ArChreator
+  says: "Keeps what a project is, and why, in one file of plain words, and holds that file to the software."
+  part_of: {name: The organisation behind ArChreator, serves: [Deliver the method, Improve the method, Work with a client]}
+  repository: {url: "https://github.com/roanboc/archreator", branch: main}
+  need:
+    says: Agents build faster than anybody can say what should be built.
+    because:
+      - says: The work moved from writing code to deciding what should be written.
+        found: "Nothing stops a requirement from reaching code without its reasons, and nothing says which change matters more."
+      - says: What an agent has to know is not written down, so it fills the gap with something that sounds right.
+        found: "Modelling tools make files that agents cannot read. What already runs is never asked for. Nothing says what an AI may decide alone, or whom it asks."
+      - says: Documents stop being true when the code moves.
+        found: "An old model is worse than none, because people trust it. Of 15 mistakes put into a small shop on purpose, checks that read only the documents found three."
+    after:
+      - {says: "Somebody sees what a request does to their work before it is built, and says yes or no.", brought_by: changing}
+      - {says: "What no longer fits the software is found before it is merged.", brought_by: checking}
+      - {says: "Anybody gets an answer in their own words, and opens no repository for it.", brought_by: answering}
+  principles:
+    - id: meaning-before-code
+      name: Meaning before code
+      says: "First why, then the work, then the software."
+      rules_out: Code for a request whose reason nobody has said.
+    - id: said-once
+      name: Each thing is said once
+      says: "Everything else names it, and every picture is made from it."
+      rules_out: "A second list, a picture drawn by hand, and a copy that somebody has to keep."
+    - id: nothing-to-operate
+      name: Nothing to run and nothing to install
+      says: "A project keeps one file of the method, which needs Node and nothing else."
+      rules_out: "A server, an account, and anything fetched while it works."
+    - id: plain-words
+      name: "Plain words, with the established name beside them"
+      says: "A person can say yes to a sentence they understand, and an architect finds the name they know."
+      rules_out: A word somebody has to look up before they can say yes.
+  stage: {now: Production}
+  risks:
+    - {name: Size, says: "A made-up model of 800 things is checked in half a second. Nobody has worked in a real one of more than 115 yet."}
+    - {name: Other agents, says: "The skills install in all four hosts. One agent has followed them from a request to the end, and it was the one that wrote them."}
+    - {name: Moving an old project, says: "Its own two models have moved from the old form, and a small made-up shop. No project of somebody else has."}
+  leaves_out:
+    - "A portal, a server or an account. A page is a file."
+    - "Tasks, hours and dates. They stay where a team keeps them."
+    - What other modelling tools write.
+  next:
+    - id: a-base-for-platforms
+      name: Starting points for one platform build on it
+      says: "What is general stands here once, and what is for one platform stands with that platform."
+      goals: starts-without-a-tool
+
+goals:
+  - id: read-by-agents
+    name: An agent reads what the business is without help
+    says: "It is text in Git, and nothing is exported first."
+    serves: {goal: One shared source that outlives the people, why: The model is where people and agents both work.}
+    shown_by: The words an agent reads to work out one change. They are counted for each version.
+    was: [G1, OUT1]
+  - id: confirmed-by-a-person
+    name: A person confirms what reaches the model
+    says: "In the conversation they are having already, and not in a merge that nobody read."
+    serves: {goal: The problem is understood before it is answered, why: Somebody who knows the business sees it before it is built.}
+    shown_by: "Each note says who confirmed it, when, and what they saw. The check finds one without."
+    was: [G2, OUT2, OUT6]
+  - id: still-true-after
+    name: The model still describes today after the merge
+    says: A change also puts right whatever it made untrue.
+    serves: {goal: One shared source that outlives the people, why: A model that is out of date is no source.}
+    shown_by: "The check reads the software too. How many of 15 mistakes, put in on purpose, it finds."
+    was: [G3, OUT3, OUT5]
+  - id: starts-without-a-tool
+    name: Somebody starts without learning a tool
+    says: "They say what they want, and their agent does the writing."
+    serves: {goal: Good architecture without scarce experts, why: The first hour asks for no skill of its own.}
+    shown_by: "The first model comes from a conversation, and its files work from the first day."
+    was: G4
+  - id: reaches-everybody
+    name: It reaches people who never open the repository
+    says: "The whole on one page, one change before and after, or a sentence that answers a question."
+    serves: {goal: One shared source that outlives the people, why: The same source answers people who read no files.}
+    shown_by: "A page is one file. It opens in any browser, on a phone too, and prints."
+    was: G5
+  - id: says-where-it-goes
+    name: The model says where it is going, not only where it is
+    says: "The states to reach, and what each one brings and ends."
+    serves: {goal: A change of direction does not throw the work away, why: A change of direction moves the next states and leaves today standing.}
+    shown_by: "What is missing names the step that brings it, so the list of gaps is the model itself."
+    was: G6
+  - id: says-its-worth
+    name: The model says how far it can be trusted
+    says: "What nobody has confirmed says so, on the thing itself."
+    serves: {goal: The problem is understood before it is answered, why: Nobody takes a draft for something that was confirmed.}
+    shown_by: "The page and the check list what is not confirmed, each time."
+    was: [G7, OUT4]
+  - id: learns-first
+    name: A project learns before it pays for what lasts
+    says: "A prototype names its question, runs on less, writes down what it skipped, and settles it when something makes it due."
+    serves: {goal: A change of direction does not throw the work away, why: What turns out wrong was cheap.}
+    shown_by: The check refuses real use while something is still owed.
+    was: G8
+
+people:
+  - id: requester
+    name: Requester
+    says: "Whoever owns the subject: a builder, an architect or a business owner."
+    jobs: ["Have it described without doing the describing", Decide at the few points that need a person]
+    was: STK1
+  - id: agent
+    name: The agent
+    says: The coding agent that this person works with already.
+    ai:
+      alone: ["How something is built", "What nothing written settles. It says so in the note."]
+      never: ["Whether what the model says is true", "Whether its own work is merged", "Anything that needs a permission: money, real data, making something public"]
+      asks: requester
+    was: STK2
+  - id: reviewer
+    name: Reviewer
+    says: "Reads a whole branch, and what it claims to change."
+    was: STK3
+  - id: maintainer
+    name: Who maintains the method
+    says: Changes the method without making the models built on it untrue.
+    was: STK4
+  - id: outside-reader
+    name: Reader outside the repository
+    says: "Has to agree with it, pay for it or check it, and clones nothing."
+    jobs: ["Read the architecture they are asked to agree with"]
+    was: STK5
+
+services:
+  - id: a-model-that-stays-true
+    name: A model that stays true
+    says: "What a project is and why: people confirm it, agents build from it, and a check holds it to the software."
+    for: [requester, agent, reviewer, outside-reader]
+    goals: [read-by-agents, confirmed-by-a-person, still-true-after, starts-without-a-tool, reaches-everybody, says-where-it-goes, says-its-worth, learns-first]
+    offers:
+      - id: getting-started
+        name: Getting started
+        says: "What it is for, and the plugin to install."
+        for: [requester, outside-reader]
+        was: [BSVC5, BSVC8]
+      - id: describing
+        name: Describing
+        says: "A subject written down, from what somebody says or from what already runs."
+        for: requester
+        asks:
+          - {says: Set up ArChreator here., how: "The agent asks three things, sets up the files, and talks it through one theme at a time."}
+          - {says: Describe what this project already does., how: "It reads what is there, says where each fact comes from, and asks only what a person knows."}
+        was: BSVC2
+      - id: changing
+        name: Changing
+        says: "A request worked out, shown before and after, confirmed, built and checked."
+        for: [requester, reviewer]
+        asks:
+          - {says: Customers should be able to cancel online., who: requester, how: "It is said in the model first, and shown. After the yes it is built.", tested_by: "a branch that changes the model needs a yes, and its page shows before and after"}
+          - {says: I want to try something quickly., who: requester, how: "It becomes a prototype with one question, and a list of what was skipped."}
+          - {says: "Where are we heading?", who: requester, how: "The states to reach are written in order, each with what it brings and what it ends."}
+        was: [BSVC1, BSVC4]
+      - id: answering
+        name: Answering
+        says: "The whole on one page, or an answer to one question."
+        for: [outside-reader, requester, agent]
+        asks:
+          - {says: Show me the whole thing., how: One page that opens with a picture. A press goes to one thing.}
+          - {says: "What would it touch if we stopped sending texts?", how: "It names what is joined to it, and what stands one step further.", tested_by: "about answers for an id, a name, an old name and a file"}
+        was: BSVC7
+      - id: checking
+        name: Checking
+        says: "What no longer fits, in the file or with the software, found before the merge."
+        for: [agent, reviewer]
+        was: [BSVC3, BSVC6]
+
+processes:
+  - id: find-and-install
+    name: Find it and install it
+    says: "Somebody looks at the site or the front page, installs the plugin, and asks their agent to begin."
+    services: a-model-that-stays-true
+    offer: getting-started
+    starts: Somebody hears of it
+    gives: An agent that has the seven skills
+    owner: maintainer
+    steps:
+      - {id: look, name: See what it does, who: requester, also: outside-reader}
+      - {id: install, name: Install the plugin, who: requester, data: {thing: the-method, does: reads}}
+      - {id: ask, name: Ask the agent to begin, who: requester}
+  - id: start-a-model
+    name: Describe something new
+    says: "The agent asks why and for whom, and writes the first model from the answers. The Requester confirms it."
+    services: a-model-that-stays-true
+    offer: describing
+    starts: "An idea, and nothing written"
+    gives: "A first model, and the wish that started it as the next change"
+    owner: requester
+    was: [BPROC1, BPROC1.1, BPROC1.2, BPROC1.3]
+    steps:
+      - {id: three-questions, name: Ask three things, who: agent}
+      - {id: set-up, name: Set up the files, who: agent, data: {thing: model-file, does: creates}}
+      - {id: talk, name: "Talk it through, one theme at a time", who: agent, also: requester, data: {thing: model-file, does: changes}}
+      - {id: first-check, name: Check it, by: rule, rule: file-and-software-agree}
+      - {id: first-yes, name: Confirm the page, who: requester, data: [{thing: the-page, does: reads}, {thing: change-notes, does: changes, to: Closed}]}
+  - id: describe-what-runs
+    name: Describe what already runs
+    says: "The agent reads what is there and writes it down with where each fact comes from. The Requester confirms it."
+    services: a-model-that-stays-true
+    offer: [describing, checking]
+    starts: "Something runs, and its model is missing or no longer true"
+    gives: A model that says what runs today
+    owner: requester
+    was: [BPROC1.5, BPROC3, BPROC3.1]
+    steps:
+      - {id: where-it-ends, name: Agree what is looked at, who: agent, also: requester}
+      - {id: read-it, name: "Read the code, the data and the documents", who: agent}
+      - {id: write-up, name: "Write it, from what does the work upwards", who: agent, data: {thing: model-file, does: changes}}
+      - {id: let-it-speak, name: Let the software say what it has, who: agent, data: {thing: software-facts, does: creates}}
+      - {id: ask-the-rest, name: Ask what only a person knows, who: agent, also: requester}
+      - {id: yes-to-today, name: Confirm the page, who: requester, data: [{thing: the-page, does: reads}, {thing: change-notes, does: changes, to: Closed}]}
+  - id: make-a-change
+    name: Make a change
+    says: "The agent says it in the model and shows it. After the Requester's yes it is built, and checked against the software."
+    services: a-model-that-stays-true
+    offer: [changing, checking]
+    starts: The Requester asks for something
+    gives: "Software that does it, and a model that still says what is true"
+    owner: requester
+    rules: [three-stops, only-a-yes-counts, file-and-software-agree]
+    was: [BPROC2, BPROC2.1, BPROC2.2, BPROC2.3, BPROC3.2]
+    steps:
+      - {id: place-it, name: Say which goal it serves, who: agent, data: {thing: model-file, does: reads}}
+      - {id: say-it, name: "Say it in the model, from why to what does it", who: agent, data: {thing: model-file, does: changes}}
+      - {id: note-it, name: "Write the note, with what was decided for them", who: agent, data: {thing: change-notes, does: creates, to: Open}}
+      - {id: show-it, name: Show it before and after, who: agent, data: {thing: the-page, does: creates}}
+      - id: is-it-right
+        name: "Is it what they meant?"
+        kind: choice
+        who: requester
+        data: {thing: change-notes, does: changes}
+        ways:
+          - {says: "Yes"}
+          - {says: "No", to: say-it}
+      - {id: build-it, name: Build it, who: agent}
+      - {id: check-it, name: Check it against the software, by: rule, rule: file-and-software-agree, data: [{thing: model-file, does: reads}, {thing: software-facts, does: reads}]}
+      - {id: close-it, name: Close the note and hand it over, who: agent, data: {thing: change-notes, does: changes, from: Open, to: Closed}}
+      - {id: merge-it, name: Read it and merge, who: reviewer}
+  - id: try-something-first
+    name: Try something first
+    says: "The agent builds the least that answers one question, and lists what was skipped. The Requester says when it is for real."
+    services: a-model-that-stays-true
+    offer: changing
+    starts: Only a try can tell
+    gives: "An answer, and later something fit for real use"
+    owner: requester
+    rules: owed-is-settled
+    was: [BPROC2.4, BPROC2.5]
+    steps:
+      - {id: name-the-question, name: Name the question, who: agent, also: requester, data: {thing: model-file, does: changes}}
+      - {id: least, name: Build the least that answers it, who: agent}
+      - {id: owe, name: Write down what was skipped, who: agent, data: {thing: model-file, does: changes}}
+      - {id: what-ended-it, name: Say when something ends it, who: agent}
+      - {id: settle, name: Settle each thing that was skipped, who: agent, data: {thing: model-file, does: changes}}
+      - {id: for-real, name: Say that people may rely on it, who: requester, data: {thing: model-file, does: changes}}
+  - id: agree-where-it-heads
+    name: Agree where it is heading
+    says: "The agent writes the states to reach, in order, with what each brings and ends. The Requester confirms the direction."
+    services: a-model-that-stays-true
+    offer: changing
+    starts: "Changes keep coming, and nothing says which matters more"
+    gives: "States to reach, in an order that somebody confirmed"
+    owner: requester
+    was: [BPROC5, BPROC5.1, BPROC1.4]
+    steps:
+      - {id: from-the-goals, name: Work back from the goals, who: agent, also: requester, data: {thing: model-file, does: reads}}
+      - {id: write-states, name: Write the states and what each one brings, who: agent, data: {thing: model-file, does: changes}}
+      - {id: yes-to-the-order, name: Confirm the order, who: requester, data: {thing: change-notes, does: changes}}
+  - id: answer-a-question
+    name: Answer a question
+    says: "The agent finds the thing in the model and answers in the words people use, or makes the page."
+    services: a-model-that-stays-true
+    offer: answering
+    starts: Somebody asks
+    gives: "An answer, or the page"
+    owner: requester
+    was: BPROC3.3
+    steps:
+      - {id: find-it, name: Find the thing and what it is joined to, who: agent, data: {thing: model-file, does: reads}}
+      - {id: say-so, name: "Answer, and say what the model does not say", who: agent, data: {thing: the-page, does: creates}}
+  - id: learn-from-use
+    name: Learn from use
+    says: "An agent writes down where the method did not say what to do. Who maintains it turns that into a change."
+    band: improvement
+    starts: A change is finished
+    gives: "A clearer method, or the decision that none is needed"
+    owner: maintainer
+    was: [BPROC4, BPROC4.1]
+    steps:
+      - {id: one-line, name: Say where the method was silent, who: agent, data: {thing: change-notes, does: changes}}
+      - {id: into-the-method, name: Turn it into a change of the method, who: maintainer, data: {thing: the-method, does: changes}}
+
+rules:
+  - id: three-stops
+    group: Before it is built
+    name: "The work stops for three things only: it goes against what was decided, it can be read in two ways, or it needs a permission."
+    held: people
+    why: "A question that the agent could have settled costs the person's attention, and a stop it hides costs their trust."
+    example: "Ana asks for texts to every customer. A rule says that only those who agreed get one, so the agent stops and shows both."
+    not_met: "Everything else the agent decides, and writes in the note."
+    table:
+      asks: What does the agent do?
+      needs: [Against what was decided, Two readings, Needs a permission]
+      gives: What happens
+      rows:
+        - {when: ["Yes", "", ""], then: [It shows both and asks which one holds]}
+        - {when: ["No", "Yes", ""], then: [It asks one question]}
+        - {when: ["No", "No", "Yes"], then: [It waits for the yes]}
+        - {when: ["No", "No", "No"], then: ["It goes on, and says in the note what it decided"]}
+  - id: only-a-yes-counts
+    group: Before it is built
+    name: "What the model says is true once a person said yes to it. A merge is no yes, and neither is silence."
+    held: flags
+    why: "Whoever knows the business has seen it, and not only whoever reads code."
+    example: "Ben merges a change that Ana never saw. The check says that nobody has confirmed it."
+    about: change-notes
+    tested_by: a change of what the model claims needs a note that somebody confirmed
+    table:
+      asks: "Compared with the main branch, what does the check say?"
+      needs: [What the model says has changed, A note says why, Somebody confirmed it]
+      gives: The check
+      rows:
+        - {when: ["No", "", ""], then: [Passes]}
+        - {when: ["Yes", "No", ""], then: ["Fails: no note says why"]}
+        - {when: ["Yes", "Yes", "No"], then: ["Fails: nobody has confirmed it"]}
+        - {when: ["Yes", "Yes", "Yes"], then: [Passes]}
+  - id: file-and-software-agree
+    group: Before it is merged
+    name: "What the file takes from the software is still there: its files, its names, and the answer of each rule."
+    held: stops
+    why: "People trust a model. One that is out of date misleads them more than none."
+    example: "Somebody renames the booking page. The check names the line that points at a file which is gone."
+    about: model-file
+  - id: owed-is-settled
+    group: Before people rely on it
+    name: Nothing that was skipped is still owed when people rely on it.
+    held: stops
+    why: "What was fine for a try, such as no sign-in, is not fine for real names."
+    example: "The shop goes live while *Nobody signs in* is still owed. The check fails until somebody settles it."
+    table:
+      asks: What does the check say about something that was skipped?
+      needs: [Stage, Still owed]
+      gives: The check
+      rows:
+        - {when: [Production, "Yes"], then: [Fails]}
+        - {when: [Prototype, "Yes"], then: ["Passes, and names it"]}
+        - {when: ["", "No"], then: [Passes]}
+  - id: an-ai-asks-a-person
+    group: Before people rely on it
+    name: "An AI that does part of the work has a person who decides the rest."
+    held: stops
+    why: Otherwise some decisions belong to nobody.
+    example: "A booking helper suggests a slot, and the front desk decides when two people want the same one."
+    table:
+      asks: "Whom does the AI ask?"
+      needs: Whom it asks
+      gives: The check
+      rows:
+        - {when: [A person], then: [Passes]}
+        - {when: [Another AI], then: [Fails]}
+        - {when: [Nobody], then: [Fails]}
+
+data:
+  - id: model-file
+    name: The model
+    says: "What a project is and why, in one file that splits as it grows."
+    kept_in: "Each project's own repository, always"
+    owner: requester
+    class: The project decides
+    was: [DOBJ2, DOBJ2.1]
+  - id: change-notes
+    name: Change notes and decisions
+    says: "Why something changed, what was decided for somebody, and who confirmed it."
+    kept_in: "Each project's own repository, always"
+    owner: requester
+    class: The project decides
+    states: {Open: open, Closed: closed}
+    ties: {says: explain, to: model-file, ends: [many, "1"]}
+    was: DOBJ2.2
+  - id: software-facts
+    name: What the software says of itself
+    says: "Its roles, pages, tables, tests and commands, and how it answers the cases of a rule. Read from the code each time."
+    kept_in: "Nowhere. It is read again for each check."
+    ties: {says: is held against, to: model-file, ends: ["1", "1"]}
+  - id: the-page
+    name: The page
+    says: "The whole, or one change before and after. Made again each time."
+    kept_in: "Nowhere. Git leaves it out."
+    ties: {says: is made from, to: model-file, ends: [many, "1"]}
+    was: [DOBJ3, DOBJ3.1]
+  - id: the-method
+    name: The method itself
+    says: "Seven skills, a table of words, and the files a project starts with."
+    kept_in: This repository
+    owner: maintainer
+    class: Public
+    ties: {says: shapes, to: model-file, ends: ["1", many]}
+    was: [DOBJ1, DOBJ1.1, DOBJ1.2, DOBJ1.3]
+
+parts:
+  - id: skills
+    name: The seven skills
+    says: What an agent follows.
+    serves: [start-a-model, describe-what-runs, make-a-change, try-something-first, agree-where-it-heads, answer-a-question, learn-from-use]
+    keeps: the-method
+    code: plugins/archreator/skills
+    runs_on: "Claude Code, Copilot, Codex or Gemini"
+    was: ACMP1
+  - id: project-files
+    name: What lands in a project
+    says: "The files it starts with, and the one file of the method that it keeps."
+    serves: [start-a-model, describe-what-runs]
+    code: [plugins/archreator/skills/start/project, tool/build.mjs]
+    was: [ACMP8, ACMP9]
+  - id: table-of-words
+    name: The table of words
+    says: "What a model may say. The check, the page and the reference are all read from it."
+    serves: [start-a-model, make-a-change]
+    keeps: the-method
+    code: [tool/src/words.mjs, tool/src/wording.mjs, tool/reference.mjs]
+    commands: words
+  - id: the-check
+    name: The check
+    says: "Reads the file and the software, and says what does not fit."
+    serves: [make-a-change, start-a-model, describe-what-runs]
+    code: [tool/src/check.mjs, tool/src/model.mjs, tool/src/code.mjs, tool/src/main.mjs, tool/src/cli.mjs]
+    commands: [check, unsaid]
+    runs_on: Node 20 or later
+    was: [ACMP2, ACMP3, ACMP4, ACMP13]
+  - id: page-maker
+    name: The page and the answers
+    says: "Draws the whole or one change, and says all about one thing."
+    serves: [answer-a-question, make-a-change, agree-where-it-heads]
+    code: [tool/src/page.mjs, tool/src/page-whole.mjs, tool/src/page-change.mjs, tool/src/lanes.mjs, tool/src/draw.mjs, tool/src/compare.mjs, tool/src/tell.mjs]
+    commands: [show, about, json]
+    runs_on: "Node 20 or later, and any browser"
+    was: [ACMP5, ACMP6, ACMP14, ACMP16]
+  - id: own-tests
+    name: What holds the method to itself
+    says: "Its tests, a made-up bike shop, and the reader that hands its own software to its own check."
+    serves: learn-from-use
+    code: [tool/test, tool/facts.mjs, examples/corner-bikes, .github/workflows/check.yml]
+    was: ACMP7
+  - id: plugin-package
+    name: The plugin
+    says: "The same facts, where each agent's host looks for them."
+    serves: find-and-install
+    code: [.claude-plugin, plugins/archreator/.claude-plugin, plugins/archreator/plugin.json]
+    was: [ACMP10, ACMP11, ART1]
+  - id: site
+    name: The site
+    says: "Shows somebody new what the method does, with an example to touch."
+    serves: find-and-install
+    code: [site, .github/workflows/deploy-site.yml]
+    runs_on: GitHub Pages
+    was: ACMP12
+  - id: film
+    name: The film
+    says: "Two minutes that show one change from the request to the yes, drawn from its source."
+    serves: find-and-install
+    code: film
+    was: ACMP15

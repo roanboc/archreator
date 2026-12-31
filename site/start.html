@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Get started — ArChreator</title>
-  <meta name="description" content="Install archreator on Claude Code, GitHub Copilot, Codex CLI or Gemini CLI, and run your first modeling session." />
-  <meta property="og:title" content="Get started with archreator" />
-  <meta property="og:description" content="Install on Claude Code, GitHub Copilot, Codex CLI or Gemini CLI, then run your first modeling session." />
+  <meta name="description" content="Install ArChreator in Claude Code, GitHub Copilot, Codex or Gemini CLI, and say what you want to build." />
+  <meta property="og:title" content="Get started with ArChreator" />
+  <meta property="og:description" content="Install it in Claude Code, GitHub Copilot, Codex or Gemini CLI, and say what you want to build." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='4' rx='1.5' fill='%237e57c2'/%3E%3Crect x='6' y='12' width='20' height='4' rx='1.5' fill='%23c8a24a'/%3E%3Crect x='6' y='18' width='20' height='4' rx='1.5' fill='%230288d1'/%3E%3Crect x='6' y='24' width='20' height='4' rx='1.5' fill='%23558b2f'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
@@ -28,7 +28,7 @@
       <a href="./index.html#how">How it works</a>
       <a href="./index.html#film">The film</a>
       <a href="./index.html#see">An example</a>
-      <a href="./index.html#where">The repository</a>
+      <a href="./index.html#where">The file</a>
     </nav>
   </div>
 </header>
@@ -36,127 +36,102 @@
 <main class="doc">
   <div class="narrow">
 
-    <div class="stripes" aria-hidden="true">
-      <span style="background:#7e57c2"></span>
-      <span style="background:#c8a24a"></span>
-      <span style="background:#0288d1"></span>
-      <span style="background:#558b2f"></span>
-    </div>
-
     <h1>Get started</h1>
 
     <p class="lede">
       ArChreator is a plugin for your coding agent. Install it, say what you
-      want to model, and the method takes over from there. Pick your agent
-      below — every route lands in the same place.
+      want to build, and it asks the rest. Pick your agent: every way in
+      leads to the same place.
     </p>
 
     <div class="host-nav">
       <a href="#claude-code">Claude Code</a>
       <a href="#copilot">GitHub Copilot</a>
-      <a href="#codex">Codex CLI</a>
+      <a href="#codex">Codex</a>
       <a href="#gemini">Gemini CLI</a>
-      <a href="#scaffold">No agent yet</a>
+      <a href="#other">Another agent</a>
+      <a href="#by-hand">No agent</a>
     </div>
 
     <h2 id="install">1 · Install it</h2>
 
     <div class="host" id="claude-code">
       <h3>Claude Code <span class="where">terminal, desktop app, VS Code and JetBrains</span></h3>
-      <p>Inside any session, two slash commands:</p>
+      <p>In any session, two commands:</p>
       <pre><code>/plugin marketplace add roanboc/archreator
 /plugin install archreator@archreator</code></pre>
       <p>
-        Start a new session afterwards so the skills are picked up. Update
-        later with <code>/plugin update archreator@archreator</code>.
+        Then start a new session, so that the skills are there. For a newer
+        version, choose <em>Update marketplace</em> in <code>/plugin</code>.
       </p>
     </div>
 
     <div class="host" id="copilot">
-      <h3>GitHub Copilot <span class="where">Copilot CLI, VS Code and the Copilot app</span></h3>
-      <p>From your shell:</p>
+      <h3>GitHub Copilot <span class="where">command line, VS Code and the Copilot app</span></h3>
+      <p>In your terminal:</p>
       <pre><code>copilot plugin marketplace add roanboc/archreator
 copilot plugin install archreator@archreator</code></pre>
       <p>
-        The same two steps work as <code>/plugin marketplace add</code> and
-        <code>/plugin install</code> inside a Copilot session. Confirm with
-        <code>copilot plugin list</code>; update with
-        <code>copilot plugin update archreator</code>.
+        <code>copilot plugin list</code> shows that it is there, and
+        <code>copilot plugin update archreator</code> brings a newer version.
       </p>
     </div>
 
     <div class="host" id="codex">
-      <h3>Codex CLI <span class="where">terminal, IDE extension and the Codex app</span></h3>
-      <p>From your shell, or as slash commands inside a session:</p>
+      <h3>Codex <span class="where">terminal, editor and the Codex app</span></h3>
+      <p>In your terminal:</p>
       <pre><code>codex plugin marketplace add roanboc/archreator
-codex plugin install archreator@archreator</code></pre>
+codex plugin add archreator@archreator</code></pre>
       <p>
-        Start a new session before using the skills — Codex reads its plugin
-        list at launch. <code>/plugins</code> opens the browser if you would
-        rather install from there.
+        Then start a new session, so that the skills are there.
+        <code>codex plugin marketplace upgrade</code> brings a newer version.
       </p>
     </div>
 
     <div class="host" id="gemini">
       <h3>Gemini CLI <span class="where">terminal</span></h3>
-      <p>
-        Gemini installs an extension from a repository root rather than a
-        subdirectory, so it takes the skills directly instead of the plugin.
-        Clone the repository once and run the installer:
-      </p>
-      <pre><code>git clone https://github.com/roanboc/archreator.git
-cd archreator
-python3 plugins/archreator/scripts/install_skills.py</code></pre>
-      <p>
-        That copies the twenty skills into <code>~/.agents/skills/</code>, the
-        directory every host reads. Restart Gemini so it rescans. Re-run the
-        same command after a <code>git pull</code> to update.
-      </p>
+      <p>In your terminal:</p>
+      <pre><code>gemini skills install https://github.com/roanboc/archreator.git --path plugins/archreator/skills</code></pre>
+      <p>The same command again brings a newer version.</p>
     </div>
 
-    <p class="note">
-      The installer works for Claude Code, Copilot and Codex too, if you would
-      rather not install a plugin. Add <code>--repo</code> to put the skills in
-      the current project's <code>.agents/skills/</code> instead of your home
-      directory, or <code>--dry-run</code> to see what would land. It ships the
-      skills and not the project files — those still arrive on the first run,
-      below.
-    </p>
+    <div class="host" id="other">
+      <h3>Another agent <span class="where">any that reads skills from <code>.agents/skills/</code></span></h3>
+      <p>From a copy of the repository, for you alone or for everybody in one project:</p>
+      <pre><code>git clone https://github.com/roanboc/archreator.git
+cp -R archreator/plugins/archreator/skills/. ~/.agents/skills/
+cp -R archreator/plugins/archreator/skills/. your-project/.agents/skills/</code></pre>
+    </div>
 
-    <h2 id="first-run">2 · Run your first session</h2>
+    <h2 id="first-run">2 · Say what you want</h2>
 
     <p>
-      There is nothing to configure and one command to know. Type
-      <code>/archreator:establish-project</code>, say what you want to model in
-      your own words — <em>this repo</em>, or <em>my consultancy</em> — and it
-      starts.
+      There is nothing to set up and no command to learn. Say it in your own
+      words: <em>I want to build an app that takes bookings</em>, or, where
+      something already runs, <em>describe what we already have</em>.
     </p>
 
     <ol class="numbered">
       <li>
-        <strong>It asks what the project is.</strong> One application, one
-        organization, or an enterprise large enough to split into business
-        lines. Answer in a sentence.
+        <strong>It asks three things.</strong> What it is, in a sentence or
+        two. Whether it is something to build, or the way an organisation
+        works. Whether it is still being tried, or people will rely on it.
       </li>
       <li>
-        <strong>It picks a modeling depth and tells you which.</strong> Depth 1
-        is a single application with a light strategy layer; depth 2 is one
-        organization; depth 3 splits the model into domains. It is a starting
-        posture, never a ceiling — changing it later is a normal initiative.
+        <strong>It talks it through with you,</strong> one theme at a time and
+        in the words of your work: why, for whom, what they get, how the work
+        goes, what must always hold, what has to be known. What nobody can
+        answer yet is written down as open.
       </li>
       <li>
-        <strong>It writes thirteen files into your repository.</strong> The
-        entry point that records the depth, your model's front page, and three
-        validators that run on plain Python with no network. Layer folders
-        appear when they have something to hold — until then the front page
-        says, per layer, whether it is here, somewhere else, out of scope, or
-        a gap.
+        <strong>It shows you one page of it.</strong> You say what is not
+        right, until it is. Your yes goes into the first note, with the date
+        and what you saw.
       </li>
       <li>
-        <strong>It hands off to discovery.</strong> Strategy and business
-        architecture first, always — that is the rule the whole method turns
-        on. Nothing is built on it until you have seen it in the conversation
-        and confirmed it.
+        <strong>It offers what you came for as the first change.</strong> You
+        see each step of the work today and after, then it is built and
+        checked.
       </li>
     </ol>
 
@@ -166,57 +141,59 @@ python3 plugins/archreator/scripts/install_skills.py</code></pre>
       <div class="lands">
         <h3>Always</h3>
         <ul>
-          <li><code>AGENTS.md</code> — the entry point every agent reads, and the declared modeling depth</li>
-          <li><code>CLAUDE.md</code> · <code>GEMINI.md</code> — one line each, importing <code>AGENTS.md</code></li>
-          <li><code>architecture/README.md</code> — the front page: per layer, here, somewhere else, out of scope, or a gap</li>
-          <li><code>scripts/</code> — three validators that run on plain Python, no network</li>
-          <li><code>README.md</code> · <code>.gitignore</code></li>
+          <li><code>architecture/<wbr />model.yaml</code>: all of it, each thing said once</li>
+          <li><code>architecture/<wbr />changes/</code>: a short note for each change</li>
+          <li><code>architecture/<wbr />archreator.mjs</code>: the check, and what makes the pages</li>
+          <li><code>architecture/<wbr />README.md</code>: what stands where</li>
+          <li><code>AGENTS.md</code>: the rule, who says yes, and the commands. <code>CLAUDE.md</code> and <code>GEMINI.md</code> point to it</li>
+          <li><code>.gitignore</code>: leaves the made pages out</li>
         </ul>
       </div>
       <div class="lands">
         <h3>Only when useful</h3>
         <ul>
-          <li>A layer folder, when a skill first has an element to put in it</li>
-          <li><code>scope/</code> at the first initiative; <code>decisions/</code> at the first decision</li>
-          <li>The pull-request template and checks workflow, for a GitHub repository</li>
-          <li><code>CONTRIBUTING.md</code>, when more than one person contributes</li>
+          <li><code>.github/</code>, on GitHub: the check on every pull request, and what a pull request says</li>
+          <li><code>architecture/<wbr />decisions/</code>, at the first choice that somebody will ask about later</li>
+          <li><code>architecture/<wbr />sources/</code>, for documents it was written from</li>
         </ul>
       </div>
       <div class="lands">
-        <h3>Only when requested</h3>
+        <h3>Only when you ask</h3>
         <ul>
-          <li>A portal — a stock MkDocs config, generated and gitignored</li>
-          <li>A brief answering one question, disposable by design</li>
-          <li>A PDF of one brief, converted by the agent — never the whole model</li>
+          <li>The page of a change, before and after</li>
+          <li>The page of the whole, which prints as one document too</li>
+          <li>The same as text, where no page can be shown</li>
         </ul>
       </div>
     </div>
 
     <p>
-      Nothing else — thirteen files on the first commit, every one of them
-      used. The skills do not touch your files until you ask them to, and
-      nothing counts as validated until you have confirmed it.
+      Where a file is already there, it is added to and never replaced. The
+      check needs Node 20 or later and nothing else: nothing to install, no
+      network, no account. It works for people who have no plugin at all.
     </p>
 
-    <h2 id="scaffold">Starting without an agent</h2>
+    <h2 id="by-hand">Without an agent</h2>
 
     <p>
-      The scaffold is plain markdown and stands on its own — thirteen files,
-      three of them validators that need nothing but Python. Copy
-      <a href="https://github.com/roanboc/archreator/tree/main/plugins/archreator/scaffold"><code>plugins/archreator/scaffold/</code></a>
-      into a new repository and fill it in by hand, then install the skills
-      whenever you want an agent to take over. The method is the same either
-      way; the skills only make an agent follow it faithfully.
+      The files stand on their own. Copy
+      <a href="https://github.com/roanboc/archreator/tree/main/plugins/archreator/skills/start/project">what lands in a project</a>
+      into yours and fill in what stands between <code>&lt;</code> and
+      <code>&gt;</code>. This shows you every word the model can be written
+      in, and says what does not fit yet:
     </p>
+    <pre><code>node architecture/archreator.mjs words
+node architecture/archreator.mjs check</code></pre>
 
     <hr />
 
     <h2 id="next">Where to go next</h2>
     <ul>
-      <li><strong><a href="https://github.com/roanboc/archreator/blob/main/docs/method.md">The method</a></strong> — the six layers, the preview you confirm, and the loop between Requester, Agent and Reviewer.</li>
-      <li><strong><a href="https://github.com/roanboc/archreator/blob/main/docs/adopting.md">The adoption guide</a></strong> — the install recipe per agent, how a project stays in sync with the method, and how to generate a portal for the people who will never open the repository.</li>
-      <li><strong><a href="https://github.com/roanboc/archreator/blob/main/plugins/archreator/skills/README.md">The skill catalogue</a></strong> — what each of the twenty skills is for, in the order they are used.</li>
-      <li><strong><a href="https://github.com/roanboc/architecture-archreator">See it in use</a></strong> — a real organization modelled with the method, and the method modelled with itself.</li>
+      <li><strong><a href="https://github.com/roanboc/archreator/blob/main/docs/method.md">The method</a></strong>: how each part works, and what it cannot do.</li>
+      <li><strong><a href="https://github.com/roanboc/archreator/blob/main/docs/adopting.md">Adopting it</a></strong>: keeping it up to date, in a pipeline, beside a tool that writes specifications, and for people who never open the repository.</li>
+      <li><strong><a href="https://github.com/roanboc/archreator/blob/main/docs/moving.md">Moving to 0.11</a></strong>: for a project that is on an earlier version.</li>
+      <li><strong><a href="https://github.com/roanboc/archreator#what-you-get">The seven skills</a></strong>: what each one does.</li>
+      <li><strong><a href="https://github.com/roanboc/architecture-archreator">See it in use</a></strong>: the organisation behind the method, and the method described with itself.</li>
     </ul>
 
   </div>

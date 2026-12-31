@@ -22,7 +22,7 @@ so when the method changes the film is made again.
 
 ```bash
 uv run film/tools/voice.py     # a changed line is voiced again; the timeline and captions are rewritten
-node film/tools/render.js      # 2,861 frames, then the film: about two minutes on four cores
+node film/tools/render.js      # every frame, then the film: about two minutes on four cores
 ```
 
 The first needs [uv](https://docs.astral.sh/uv/), which fetches the voice
@@ -36,8 +36,9 @@ To look at one moment without rendering, serve the repository and open
 
 ## Changing what it says
 
-Edit `script.json`, then run both tools. A line's length sets how long its
-picture stays, so the picture follows the words without retiming. Where a
+Edit `script.json`, then run both tools, and put the same words on the site
+under *Read it instead*: a test compares them. A line's length sets how long
+its picture stays, so the picture follows the words without retiming. Where a
 picture arrives part-way through a line, `film.js` says how many seconds in:
 check those moments after a line is reworded.
 

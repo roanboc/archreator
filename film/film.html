@@ -54,31 +54,42 @@
       <li><div class="row" id="r-agents"><span class="dot you"></span>AGENTS.md</div></li>
       <li><div class="row" id="r-arch"><span class="dot"></span>architecture/</div>
         <ul>
-          <li><div class="row" id="r-0"><span class="dot none"></span>0_business-design/</div></li>
-          <li><div class="row" id="r-1"><span class="dot why"></span>1_strategy/</div></li>
-          <li><div class="row" id="r-2"><span class="dot does"></span>2_business/</div></li>
-          <li><div class="row" id="r-3"><span class="dot knows"></span>3_information/</div></li>
-          <li><div class="row" id="r-4"><span class="dot soft"></span>4_application/</div></li>
-          <li><div class="row" id="r-5"><span class="dot runs"></span>5_technology/</div></li>
-          <li><div class="row" id="r-scope"><span class="dot"></span>scope/</div></li>
+          <li><div class="row" id="r-model"><span class="dot"></span>model.yaml</div>
+            <ul>
+              <li><div class="row" id="r-goals"><span class="dot why"></span>organisation, goals</div></li>
+              <li><div class="row" id="r-services"><span class="dot does"></span>people, services</div></li>
+              <li><div class="row" id="r-rules"><span class="dot does"></span>processes, rules</div></li>
+              <li><div class="row" id="r-data"><span class="dot knows"></span>data</div></li>
+              <li><div class="row" id="r-parts"><span class="dot soft"></span>parts</div></li>
+            </ul>
+          </li>
+          <li><div class="row" id="r-changes"><span class="dot"></span>changes/</div></li>
+          <li><div class="row" id="r-tool"><span class="dot"></span>archreator.mjs</div></li>
         </ul>
       </li>
-      <li><div class="row" id="r-scripts"><span class="dot"></span>scripts/</div></li>
-      <li><div class="row" id="r-work"><span class="dot none"></span>.archreator/work/</div></li>
+      <li><div class="row" id="r-pages"><span class="dot none"></span>.archreator/</div></li>
     </ul></li>
   </ul>
 
   <div class="card" id="c-all"><p class="path">your-project/</p><h3>Plain text, in your own repository</h3><p>Readable by people, and by any agent.</p></div>
   <div class="card" id="c-agents"><span class="swatch" style="background:var(--you)"></span><p class="path">AGENTS.md</p><h3>The front door</h3><p>Every agent reads it first: who decides, and how the software gets built.</p></div>
-  <div class="card" id="c-arch"><p class="path">architecture/</p><h3>The picture of your business</h3><p>Numbered folders, in the order the questions are asked.</p></div>
-  <div class="card" id="c-1"><span class="swatch" style="background:var(--why)"></span><p class="path">1_strategy/</p><h3>Why it exists</h3><p>Goals, pressures, the principles you will not break.</p></div>
-  <div class="card" id="c-2"><span class="swatch" style="background:var(--does)"></span><p class="path">2_business/</p><h3>Who does what</h3><p>What you offer, the roles, the steps, the rules.</p></div>
-  <div class="card" id="c-3"><span class="swatch" style="background:var(--knows)"></span><p class="path">3_information/</p><h3>What it needs to know</h3><p>The information, and who uses it.</p></div>
-  <div class="card" id="c-4"><span class="swatch" style="background:var(--soft)"></span><p class="path">4_application/</p><h3>What software does it</h3><p>A list. The design belongs to your delivery framework.</p></div>
-  <div class="card" id="c-5"><span class="swatch" style="background:var(--runs)"></span><p class="path">5_technology/</p><h3>Where it runs</h3><p>Only where the business cares.</p></div>
-  <div class="card" id="c-scope"><p class="path">architecture/scope/</p><h3>One short note per change</h3><p>What changed, why, and who confirmed it.</p><ul><li class="plain">1. Book a repair online</li></ul></div>
-  <div class="card" id="c-scripts"><p class="path">scripts/</p><h3>Three small checks</h3><ul><li>Every link leads somewhere</li><li>Every reference names something real</li><li>Every page talks about your business</li></ul></div>
-  <div class="card" id="c-work"><p class="path">.archreator/work/</p><h3>Made when you ask</h3><p>Previews of a change, a brief for one question, a PDF for somebody outside. Never saved: delete the folder and nothing is lost.</p></div>
+  <div class="card" id="c-model"><p class="path">architecture/model.yaml</p><h3>The picture of your business</h3><p>One file, in plain words. Each thing is said once.</p></div>
+  <div class="card" id="c-goals"><span class="swatch" style="background:var(--why)"></span><p class="path">model.yaml › goals</p><h3>Why it exists</h3><pre><span>  - id: book-any-time</span>
+<span>    name: A customer can book without calling</span></pre></div>
+  <div class="card" id="c-services"><span class="swatch" style="background:var(--does)"></span><p class="path">model.yaml › services</p><h3>Who it is for, and what they get</h3><pre><span>  - id: bike-repair</span>
+<span>    name: Bike repair</span>
+<span>    says: A bike that rides again, on the day promised.</span></pre></div>
+  <div class="card" id="c-rules"><span class="swatch" style="background:var(--does)"></span><p class="path">model.yaml › rules</p><h3>Who does what, and what must always hold</h3><pre><span>  - id: texted-if-agreed</span>
+<span>    name: A customer gets a text only if they agreed to it. If not, the front desk phones.</span></pre></div>
+  <div class="card" id="c-data"><span class="swatch" style="background:var(--knows)"></span><p class="path">model.yaml › data</p><h3>What has to be known</h3><pre><span>  - id: customer-details</span>
+<span>    name: Customer details</span>
+<span>    says: "A name, a phone number, and whether they agreed to be texted."</span></pre></div>
+  <div class="card" id="c-parts"><span class="swatch" style="background:var(--soft)"></span><p class="path">model.yaml › parts</p><h3>The software that does it</h3><pre><span>  - id: text-sender</span>
+<span>    name: The text sender</span>
+<span>    code: booking/texts.mjs</span></pre></div>
+  <div class="card" id="c-changes"><p class="path">architecture/changes/</p><h3>One short note per change</h3><p>Why, what was decided, and who said yes.</p><ul><li class="plain">1. Book a repair online</li><li>The owner of the shop, 3 March 2026</li></ul></div>
+  <div class="card" id="c-tool"><p class="path">architecture/archreator.mjs</p><h3>One check</h3><ul><li>Every name leads somewhere</li><li class="not">booking › tables: the table orders is in no file of the software any more</li></ul></div>
+  <div class="card" id="c-pages"><p class="path">.archreator/</p><h3>Made when you ask</h3><p>The page of a change, and the page of the whole. Delete the folder and nothing is lost.</p></div>
 </section>
 
 <section class="scene" id="s-end">

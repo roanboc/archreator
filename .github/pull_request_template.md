@@ -1,58 +1,25 @@
-<!--
-  PR TEMPLATE LAYOUT — GitHub auto-fills a PR body from ONE default
-  template, which must live at .github/pull_request_template.md (this file).
-  This repository uses that single default for every kind of change; a pure
-  bug fix fills the same body with what broke, the root cause, and the fix.
-  How to fill this in: CONTRIBUTING.md and the write-pr-description skill.
--->
-<!--
-  Describe the WHOLE branch, not just the latest commit:
-    git log --oneline main..HEAD
-    git diff main...HEAD --stat
-  Keep this body updated as the branch gains commits.
--->
+<!-- Describe the whole branch, not the last commit. A heading with nothing to say goes. -->
 
-## Summary
+## Why
 
-<!-- 2–4 sentences: what this PR delivers and why. -->
+<!-- One or two sentences. For a defect: what went wrong, why, and what puts it right. -->
 
-## Scope document
+## What changes
 
-<!-- Link the initiative's scope document in the sibling repository,
-     https://github.com/roanboc/architecture-archreator — usually under
-     product-archreator/architecture/scope/. It names what changed and why;
-     the Requester confirmed it in the conversation, and this pull request's
-     merge lands it. A change with no
-     documented behavior change — a bug fix, a packaging or CI change —
-     states "no scope document" here with the reason. -->
+<!-- For somebody who uses it: what do they see, or have to do, that is different? Then what changed in the skills, the tool, the documents. -->
 
-## What changed here
+## What was taken out
 
-<!-- Group by surface. Every commit's work must be represented. -->
+<!-- And what this adds that somebody has to keep up from now on: a word, a check, a file in every project. "Nothing" is an answer. -->
 
-- **Skills** — which SKILL.md files, what changed in each
-- **Scaffold** — anything under scaffold/
-- **Docs / site** — under docs/ or site/
-- **Plugin package / CI** — the plugin and marketplace manifests, workflows
+## Confirmed
 
-## Complexity
+<!-- When it changes what the method asks: the note in architecture/changes/, and who said yes. -->
 
-<!-- The method's first principle, asked of every change: what was removed?
-     What new recurring cost does this add — a file in the scaffold, a check
-     to keep green, a copy to hold together — and why is it justified?
-     "Nothing removed, nothing recurring added" is a complete answer. -->
+## How it was checked
 
-## Verification
+<!-- `npm test` in tool/, and what you looked at. -->
 
-<!-- What was run and what happened: -->
+## Still open
 
-```
-python3 plugins/archreator/scaffold/scripts/check_links.py
-python3 plugins/archreator/scaffold/scripts/check_model.py
-uv run plugins/archreator/scripts/check_skills.py
-```
-
-## Out of scope / follow-ups
-
-<!-- Deliberate exclusions and the gaps they leave — mirror the scope
-     document's gap notes. -->
+<!-- What was left out on purpose. -->
