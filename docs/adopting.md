@@ -54,6 +54,15 @@ the check, and says what is held now that was not before. `node architecture/arc
 
 A project on 0.10 or earlier has more to do: [Moving to 0.11](./moving.md).
 
+## Words of your own
+
+An organisation may want to know more of each project than the method asks: who pays for it, which ability it belongs to, where
+its data may be kept. Such words go into `architecture/words.yaml`, part by part, each with what it means. From then on the check
+asks for them, the page shows them, and `words` explains them beside the others. They add to the method, and take nothing away.
+
+Keep that file in one place, such as the repository your projects start from, and let each project hold an exact copy. The skill
+on [words](../plugins/archreator/skills/words/SKILL.md#words-of-your-own) shows how one is written.
+
 ## In a pipeline
 
 On GitHub, `start` brings [the workflow](../plugins/archreator/skills/start/project/.github/workflows/architecture.yml). Anywhere

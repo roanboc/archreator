@@ -6,7 +6,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { check, unsaid } from "./check.mjs";
 import { atCommit, git, given, leftAt, modelAt, software } from "./code.mjs";
 import { compare } from "./compare.mjs";
-import { linksOf, meant, onDisk, read } from "./model.mjs";
+import { linksOf, meant, onDisk, ownWords, read } from "./model.mjs";
 import { changePage } from "./page-change.mjs";
 import { wholePage } from "./page-whole.mjs";
 import { about, changeText, wordsOf } from "./tell.mjs";
@@ -22,7 +22,7 @@ const HELP = `ArChreator ${VERSION}. Run it in the project's folder.
   show --change    writes the page of what this branch changes, before and after: .archreator/change.html
   about <id>       everything the model says about one thing, or about a file
   unsaid           what the software has that the model never names. For information: it stops nothing
-  words [part …]   the words a model is written in
+  words [part …]   the words a model is written in, with those of architecture/words.yaml
   json             the whole model as JSON, for another tool
 
   --facts <file>   what the project's own reader says of the software; - reads it from the pipe
@@ -78,14 +78,16 @@ export function main(argv, { out = (x) => process.stdout.write(x), err = (x) => 
   const { command, words, options } = asked(argv);
   if (options.version || command === "version") return out(`${VERSION}\n`), 0;
   if (!command || options.help || command === "help") return out(`${HELP}\n`), command || options.help ? 0 : 2;
+  if (!COMMANDS.includes(command)) return err(`${HELP}\n`), 2;
+
+  const root = resolve(options.root ?? ".");
+  const files = onDisk(root);
+  const said = read(files, ownWords(files));
   if (command === "words") {
     const unknown = words.find((x) => !Object.hasOwn(PARTS, x));
     if (unknown) return err(`A model has no part ${unknown}${meant(unknown, Object.keys(PARTS)) || `. It may have ${Object.keys(PARTS).join(", ")}`}\n`), 2;
     return out(`${wordsOf(words)}\n`), 0;
   }
-  if (!COMMANDS.includes(command)) return err(`${HELP}\n`), 2;
-
-  const root = resolve(options.root ?? ".");
   let facts;
   if (options.facts) {
     try {
@@ -94,7 +96,6 @@ export function main(argv, { out = (x) => process.stdout.write(x), err = (x) => 
       return err(`What the reader printed cannot be used: ${e.message}\n`), 2;
     }
   }
-  const said = read(onDisk(root));
   const code = software(root, facts);
   const larger = largerOf(root, said.subject);
   if (larger.missing) said.found.push({ where: "part_of › at", why: `there is no model at ${larger.missing}` });
@@ -110,8 +111,8 @@ export function main(argv, { out = (x) => process.stdout.write(x), err = (x) => 
     return 0;
   }
   if (command === "json") {
-    const { model, subject, items, changes, decisions } = said;
-    out(`${JSON.stringify({ archreator: VERSION, subject, model, items: Object.fromEntries(items), links: linksOf(said), changes, decisions, software: code.said }, null, 1)}\n`);
+    const { model, subject, items, changes, decisions, from } = said;
+    out(`${JSON.stringify({ archreator: VERSION, from, subject, model, items: Object.fromEntries(items), links: linksOf(said), changes, decisions, software: code.said }, null, 1)}\n`);
     return 0;
   }
   if (command === "show") {
@@ -154,7 +155,7 @@ export function main(argv, { out = (x) => process.stdout.write(x), err = (x) => 
     out(`${[exact, looked].filter(Boolean).join(" ") || "Nothing in the model takes a name from the software yet."}\n`);
   }
   for (const f of said.files) {
-    const long = onDisk(root).find((x) => x.at === f).text.split("\n").length;
+    const long = files.find((x) => x.at === f).text.split("\n").length;
     if (long > 600) out(`${f} has ${long} lines. It reads better as several files${said.files.length === 1 ? ": why, work, data, software" : ""}\n`);
   }
   return 0;

@@ -28,6 +28,7 @@ function everything() {
       case "ref": return first(field.to);
       case "refs": return [first(field.to)];
       case "yes": return "yes";
+      case "yesOr": return text;
       case "when": return "a-step";
       case "oneOf": return field.many ? Array(field.many).fill(field.options[0]) : field.options[0];
       case "pairs": return { [text]: `code_${n}` };
@@ -115,6 +116,21 @@ test("the page of a change shows each step today and after, what was decided, an
   assert.match(text, /\*\*One question\.\*\* Can a customer cancel/);
 });
 
+test("a change says what a process hands on now, what an attribute holds, and what stands in the larger model too", () => {
+  const before = read(filesWith());
+  const after = read(filesWith((m) => {
+    m.organisation.part_of = { name: "The town" };
+    m.processes[0].hands = { to: "repair-a-bike", what: "The booking" };
+    Object.assign(m.data[0], { shared: "yes", attributes: "Report", nested: { of: "Report", name: "Checks", many: "yes", fields: ["What was checked", "Is it right"] } });
+  }));
+  const what = compare(before, after);
+  assert.ok(what.moved.every((x) => x.claims));
+  const page = changePage({ before, after, what }).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const text = changeText(what, undefined, before.items, after.items);
+  for (const x of ["What it hands on to other processes Repair a bike (The booking)", "It stands in the larger model too yes", "What an attribute holds Checks (Report; There may be several; What was checked, Is it right)"]) assert.ok(page.includes(x), x);
+  assert.ok(text.includes("What it hands on to other processes: Repair a bike (The booking)"));
+});
+
 test("a new AI member shows how far it may go, and a part of a service what is new in it", () => {
   const before = read(filesWith());
   const after = read(filesWith((m) => {
@@ -148,6 +164,46 @@ test("one thing is a picture: what leads to it, and what it leads to", () => {
   assert.match(page, />Take payment and hand it over<\/text>/);
 });
 
+test("what one process hands on is an arrow with that thing on it, and in words on the page of each", () => {
+  const page = wholePage(read(filesWith((m) => {
+    m.processes[0].hands = { to: "repair-a-bike", what: "The booking" };
+    m.processes[1].hands = [{ to: "hand-it-back", what: "The bike, repaired" }, { to: "book-a-repair", what: "The slot that is free again" }];
+  })));
+  const at = (id) => page.split(`<section id="${id}"`)[1].split("</section>")[0];
+  const [drawing] = at("Work").match(/<div class="drawing does">[^]*?<\/svg>/);
+  for (const x of ["The booking", "The bike, repaired", "The slot that is free again"]) assert.ok(drawing.includes(`>${x}</text>`), x);
+  assert.match(at("Work"), /<a href="#book-a-repair">Book a repair<\/a> hands on to <a href="#repair-a-bike">Repair a bike<\/a>: the booking/);
+  assert.match(at("book-a-repair"), /Hands on to<\/small><div class="chips"><a[^>]*>Repair a bike<\/a><\/div><p class="small">The booking<\/p>/);
+  assert.match(at("book-a-repair"), /Gets something from<\/small><div class="chips"><a[^>]*>Repair a bike<\/a><\/div><p class="small">The slot that is free again<\/p>/);
+});
+
+test("an attribute that holds a document opens into its pieces, a column for each kind", () => {
+  const page = wholePage(read(filesWith((m) => Object.assign(m.data[0], {
+    attributes: ["Bike", "Report"], examples: [["Red city bike", "2 checks"]],
+    nested: [{ of: "Report", for: "A yearly check", name: "Checks", key: "checks", many: "yes", fields: ["What was checked", "Is it right"], example: ["The brakes", "Yes"] }, { of: "Report", for: "A repair", name: "Fault", fields: "What was wrong" }],
+  }))));
+  const plain = page.split(`<section id="booking"`)[1].split("</section>")[0].replaceAll("\u00a0", " ");
+  for (const x of [">Report { }</text>", ">\u2003A yearly check:</text>", ">\u2003\u2003Checks [ ]</text>", `<th scope="col">Report { }</th>`, "<h2>Inside report</h2>", "<h3>A repair</h3>", "<dt>What was checked</dt><dd>The brakes</dd>", "<dt>What was wrong</dt><dd></dd>"]) assert.ok(plain.includes(x), x);
+  assert.match(plain, /One document { }, with lists \[ \] in it\. What it holds depends on the kind\./);
+  assert.match(plain, /<strong>Checks \[ \]<\/strong> <code class="proof">checks<\/code>/);
+});
+
+test("what stands in the larger model too has a line of its own, and the top of the page says what it means", () => {
+  const page = wholePage(read(filesWith((m) => {
+    m.organisation.part_of = { name: "The town" };
+    m.data[0].shared = "yes";
+    m.processes[0].shared = "Take in a bike";
+    m.goals[0].shared = "yes";
+  })));
+  assert.match(page, /<\/nav><div class="aside"><span class="too">In the town too<\/span>/);
+  assert.match(page, /<a class="chip knows too" href="#booking">/);
+  assert.match(page, /<span class="arrow +too">/);
+  assert.match(page, /<span class="cut too">/);
+  assert.match(page, /<rect class="edge too"/);
+  assert.match(page, /How the work goes\. In the town too, as “Take in a bike”/);
+  assert.ok(!wholePage(read(filesWith())).includes('too"'));
+});
+
 test("an application says what it is for in the larger model", () => {
   const town = read([{ at: "architecture/model.yaml", text: JSON.stringify({ organisation: { id: "town", name: "The town", says: "A town." }, abilities: [{ id: "getting-around", name: "Getting around", says: "On two wheels." }] }) }]);
   const said = read(filesWith((m) => {
@@ -155,8 +211,8 @@ test("an application says what it is for in the larger model", () => {
     m.goals[0].serves = { goal: "Fewer cars", why: "A bike is no car." };
   }));
   const page = wholePage(said, { larger: town.items });
-  assert.match(page, /In The town, this is for<\/small><div class="goals"><strong>Getting around/);
-  assert.match(page, /Serves, in The town<\/small><div class="chips"><span class="chip above">Fewer cars<\/span><\/div><p class="small">A bike is no car\./);
+  assert.match(page, /In the town, this is for<\/small><div class="goals"><strong>Getting around/);
+  assert.match(page, /Serves, in the town<\/small><div class="chips"><span class="chip above">Fewer cars<\/span><\/div><p class="small">A bike is no car\./);
 });
 
 test("an icon stands on a title, and never on the things below it", () => {
@@ -172,6 +228,13 @@ test("an icon stands on a title, and never on the things below it", () => {
 test("a step leads on to the next one, unless it says otherwise", () => {
   const steps = [{ id: "a" }, { id: "b", ways: [{ says: "Yes" }, { says: "No", to: "a" }] }, { id: "c", to: "end" }, { id: "d" }];
   assert.deepEqual(steps.map((_, i) => leads(steps, i).map((w) => `${w.says ?? ""}>${w.to}${w.on ? "" : " (elsewhere)"}`)), [[">b"], ["Yes>c", "No>a (elsewhere)"], [">end (elsewhere)"], [">end"]]);
+});
+
+test("a line leaves a pointed box at its edge, whether that is at the tip or beside it", () => {
+  const { lines, wide } = draw([{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }], [{ from: "a", to: "b", says: "one" }, { from: "b", to: "c", says: "two" }, { from: "b", to: "c", says: "three" }], true);
+  const from = lines.map((l) => Number(/^M([\d.]+)/.exec(l.path)[1]));
+  assert.equal(from[0], wide);
+  assert.ok(from[1] === from[2] && (from[1] - wide) % 1 !== 0 && from[1] > wide);
 });
 
 test("no line of a drawing crosses a box, and no words stand on a line, on a box or on other words", () => {

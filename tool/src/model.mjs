@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseDocument, visit } from "yaml";
 import { cut, lower } from "./wording.mjs";
-import { PARTS, isRef } from "./words.mjs";
+import { PARTS, addWords, isRef } from "./words.mjs";
 
 /** One or several, always as a list. Nothing at all is an empty one. */
 export const many = (x) => [x ?? []].flat();
@@ -108,6 +108,7 @@ function reader(say) {
     text, ref: text, fact: word, when: word,
     texts: several(text), refs: several(text), files: several(text), facts: several(word),
     yes: (x, at) => x === true || x === "yes" || no(at, "it says yes, or is left out"),
+    yesOr: (x, at) => x === true || x === "yes" || text(x, at),
     oneOf: (x, at, field) => {
       if (!field.many) return option(x, at, field);
       return many(x).length === field.many ? several(option)(x, at, field) : no(at, `it takes ${field.many} words, each one of ${field.options.join(", ")}`);
@@ -180,6 +181,17 @@ function partsIn({ at, text }, say) {
   return [];
 }
 
+/** Where a project keeps the words that it adds, or those of the house it belongs to. */
+const OWN = "architecture/words.yaml";
+
+/** Adds a project's own words to the table, before its model is read, and gives what of them could not be understood. */
+export function ownWords(files) {
+  const found = [];
+  const file = files.find(({ at }) => at === OWN);
+  if (file) addWords(Object.fromEntries(partsIn(file, (where, why) => found.push({ where, why })) ?? []), (at, why) => found.push({ where: `${OWN} › ${at}`, why }));
+  return found;
+}
+
 /* ------------------------------------------------------------------ notes and decisions */
 
 /** A text that may end in a list: the words before it, and its points, each on one line however it was wrapped. */
@@ -241,15 +253,15 @@ function* named(model, subject) {
 /**
  * The model that `files` make together. `model` has the things of each part, each with its `domain`, and `subject` is
  * the application or the organisation. `items` has all that can be named, by id. Beside them are the `changes`, the
- * `decisions`, and in `found` what could not be understood.
+ * `decisions`, in `from` the files that each part stands in, and in `found` what could not be understood.
  */
-export function read(files) {
-  const found = [];
+export function read(files, found = []) {
   const say = (where, why) => found.push({ where, why });
   const readThing = reader(say);
   const model = Object.fromEntries(Object.keys(PARTS).map((part) => [part, PARTS[part].one ? null : []]));
 
-  const ours = files.filter(({ at }) => at.endsWith(".yaml")).map((file) => ({ at: file.at, parts: partsIn(file, say) }));
+  const ours = files.filter(({ at }) => at.endsWith(".yaml") && at !== OWN).map((file) => ({ at: file.at, parts: partsIn(file, say) }));
+  const from = {};
   for (const { at, parts = [] } of ours) {
     const [, folder, deeper] = at.split("/");
     for (const [part, value] of parts) {
@@ -257,6 +269,7 @@ export function read(files) {
         say(at, `a model has no part '${part}'${meant(part, Object.keys(PARTS))}`);
         continue;
       }
+      (from[part] ??= []).push(at);
       const { one, fields } = PARTS[part];
       if (one) {
         if (model[part]) say(at, `'${part}' was said before, and a model has only one`);
@@ -285,7 +298,7 @@ export function read(files) {
     if (items.has(x.id)) say(x.id, `${items.get(x.id).name} and ${x.name} have the same id`);
     else items.set(x.id, x);
   }
-  return { model, subject, items, changes: notes(files), decisions: documents(files, "decisions"), found, files: ours.map(({ at }) => at) };
+  return { model, subject, items, changes: notes(files), decisions: documents(files, "decisions"), found, from, files: ours.map(({ at }) => at) };
 }
 
 /* ------------------------------------------------------------------ going through it */
@@ -323,10 +336,10 @@ export function widerThan(items, x) {
 const DONE = { reads: "is read in", creates: "is created in", changes: "is changed in", removes: "is removed in" };
 
 /**
- * How the things are joined: `[{ from, to, there, back, inside, says }]`, by their ids, once for each pair and verb.
+ * How the things are joined: `[{ from, to, there, back, inside, says, what }]`, by their ids, once for each pair and verb.
  * `there` is the verb from the first to the second and `back` the other way, in the model's own words where it has some.
  * `inside` marks what a piece of the first says, such as a step, and not the whole of it. `says` is the sentence of the
- * need that is answered: what hurts today, or what is different after.
+ * need that is answered: what hurts today, or what is different after. `what` is the thing that the first hands on.
  */
 export function linksOf({ model, items }) {
   const links = new Map();
@@ -334,14 +347,15 @@ export function linksOf({ model, items }) {
     if (!isRef(field)) continue;
     let [there, back] = field.verbs;
     if (key === "thing") [there, back] = [holder.does, DONE[holder.does]];
-    if (key === "to") [there, back] = [holder.says, undefined];
+    if (key === "to" && holder.says) [there, back] = [holder.says, undefined];
     const from = items.get(holder.id)?.part === "next" ? holder.id : id;
     const says = PARTS[part].one && !holder.id ? holder.says : undefined;
-    const whole = holder === thing;
+    const { what } = holder;
+    const whole = holder === thing || Boolean(what);
     for (const to of many(value)) {
-      const same = [from, to, there, says].join(" ");
+      const same = [from, to, there, says, what].join(" ");
       if (to === from || !items.has(to) || (links.has(same) && !whole)) continue;
-      links.set(same, { from, to, there, back, ...(!whole && from === id && { inside: true }), ...(says && { says }) });
+      links.set(same, { from, to, there, back, ...(!whole && from === id && { inside: true }), ...(says && { says }), ...(what && { what }) });
     }
   }
   return [...links.values()];

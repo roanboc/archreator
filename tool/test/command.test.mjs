@@ -88,6 +88,32 @@ test("a goal can serve one of a larger model, in a folder or in a copy of its JS
   assert.match(run(join(root, "lone"), ["check"]).err, /part_of › at: there is no model at nowhere/);
 });
 
+test("a project adds words of its own, and they are held, shown and explained like the others", () => {
+  const model = (bike) => ({ app: { id: "shop", name: "Shop", says: "A shop.", stage: { now: "Idea" } }, data: [{ id: "bike", name: "Bike", says: "What stands in the shop.", tables: "bikes", paid_by: "The town", tools: "count-bikes", ...bike }] });
+  const root = project({
+    "architecture/words.yaml": {
+      facts: { tools: "tool" },
+      all: { paid_by: "Who pays for it" },
+      app: { stage: { fields: { now: { options: ["Idea", "Production"] } } } },
+      data: { colour: { is: "oneOf", options: ["Red", "Blue"], must: "yes", says: "Its colour" }, tools: { is: "facts", of: "tools", says: "The tools that read it" } },
+    },
+    "architecture/model.yaml": model({ colour: "Red" }),
+    "bikes.sql": "create table bikes",
+  });
+  const facts = JSON.stringify({ tables: ["bikes"], tools: ["count-bikes"] });
+  const passes = run(root, ["check", "--facts", "-"], facts);
+  assert.match(passes.out, /^2 things in 1 file, and every name leads somewhere\.\nThe software's own reader gave tables, tools\.\n$/, passes.err);
+  assert.match(run(root, ["words", "data"]).out, /colour\* +Red · Blue\. Its colour\n[\s\S]* And id\*, name\*, [^\n]*, paid_by\n/);
+  assert.match(run(root, ["words"]).out, /  paid_by +text\. Who pays for it\n/);
+  assert.match(run(root, ["about", "bike"]).out, /  Its colour: Red\n  The tools that read it: count-bikes\n/);
+  assert.match(run(root, ["show", "--out", "-"]).out, /<dt>Who pays for it<\/dt><dd>The town<\/dd>/);
+  const wrong = (bike) => { writeFileSync(join(root, "architecture/model.yaml"), JSON.stringify(model(bike))); return run(root, ["check", "--facts", "-"], facts).err; };
+  assert.match(wrong({}), /bike: 'colour' is missing: its colour/);
+  assert.match(wrong({ colour: "Green" }), /bike › colour: it may say Red, Blue, and says Green/);
+  assert.match(wrong({ colour: "Red", tools: "count-bike" }), /bike › tools: the software has no tool count-bike\. Did you mean count-bikes\?/);
+  assert.match(wrong({ colour: "Red", color: "Red" }), /there is no word 'color' here\. Did you mean colour\?/);
+});
+
 test("words, unsaid, json, version and help answer; what is unknown is refused", () => {
   assert.match(run(SHOP, ["words"]).out, /^To begin with\. A small application needs no more than these\n {2}app /);
   assert.match(run(SHOP, ["words", "rules"]).out, /rules: a list\.[\s\S]* held\* +stops · does · flags · in_part · counted · people\./);

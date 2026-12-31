@@ -3,11 +3,10 @@
  * that shows no page.
  */
 import { partsOf } from "./check.mjs";
-import { enough, fieldsOf, otherwise, pairs } from "./compare.mjs";
+import { enough, fieldsOf, otherwise, pairs, texts } from "./compare.mjs";
 import { linksOf, many } from "./model.mjs";
 import { a, lower } from "./wording.mjs";
-import { COMMON, NOUN, PARTS, SIZES } from "./words.mjs";
-
+import { COMMON, NOUN, PARTS, SIZES, isRef, labelOf } from "./words.mjs";
 
 /* ------------------------------------------------------------------ the words */
 
@@ -15,7 +14,7 @@ import { COMMON, NOUN, PARTS, SIZES } from "./words.mjs";
 export function holdsWhat(f) {
   const of = f.to === "*" ? "any" : `\`${f.to}\``;
   return {
-    text: "text", texts: "texts", yes: "yes", files: "paths", rows: f.many ? "lists of values" : "values",
+    text: "text", texts: "texts", yes: "yes", yesOr: "yes, or a name", files: "paths", rows: f.many ? "lists of values" : "values",
     pairs: "words, each with the software's", when: "the number of a change, or the id of a next step", oneOf: many(f.options).join(" · "),
     ref: `${of} id`, refs: `${of} ids`, fact: "name in the software", facts: "names in the software", thing: "group", things: "list",
   }[f.is] + (f.is === "oneOf" && f.many ? `, ${f.many} of them` : "");
@@ -65,32 +64,29 @@ export function about(said, wanted) {
   }
   const x = items.get(id);
   const name = (i) => items.get(i)?.name ?? i;
-  const said1 = [`${x.name} (${id}), ${a(NOUN[x.part])}${x.planned ? ", planned" : ""}`, x.says ? `  ${x.says}` : ""];
-  const field = (label, value) => value !== undefined && said1.push(`  ${label}: ${value}`);
-  if (x.part === "processes") for (const s of many(x.steps)) said1.push(`  ${many(x.steps).indexOf(s) + 1}. ${s.name} — ${s.who ? [s.who, ...many(s.also)].map(name).join(" or ") : s.by === "rule" ? "by the rule" : "by itself"}`);
-  if (x.part === "rules") for (const [l, k] of [["Why", "why"], ["An example", "example"], ["If it is not met", "not_met"], ["Not when", "exception"]]) field(l, x[k]);
-  if (x.table) for (const r of x.table.rows) said1.push(`  ${r.when.map((w, i) => `${x.table.needs[i]}: ${w || "anything"}`).join(", ")} → ${r.then.join(", ")}`);
-  if (x.part === "goals") field("Known by", x.shown_by);
-  if (x.code) field("Files", x.code.join(", "));
-  if (x.states) field("States", Object.keys(x.states).join(", "));
-  if (x.ai) {
-    field("Decides alone", x.ai.alone.join("; "));
-    if (x.ai.never) field("Never decides", x.ai.never.join("; "));
+  const lines = [`${x.name} (${id}), ${a(NOUN[x.part])}${x.planned ? ", planned" : ""}`];
+  if (x.says) lines.push(`  ${x.says}`);
+  const told = {
+    steps: (steps) => steps.map((s, i) => `${i + 1}. ${s.name} — ${s.who ? [s.who, ...many(s.also)].map(name).join(" or ") : s.by === "rule" ? "by the rule" : "by itself"}`),
+    table: ({ needs, rows }) => rows.map((r) => `${r.when.map((w, i) => `${needs[i]}: ${w || "anything"}`).join(", ")} → ${r.then.join(", ")}`),
+  };
+  // every word the table has for it. What names another thing stands below, under the verb that joins the two
+  for (const [key, field] of Object.entries(fieldsOf(x.part))) {
+    if (x[key] === undefined || isRef(field) || ["id", "name", "says", "offers", "hands", "ties", "planned"].includes(key)) continue;
+    lines.push(...(told[key]?.(x[key]) ?? [`${labelOf(field)}: ${texts(field, x[key], items).join(["texts", "thing", "things", "rows"].includes(field.is) ? "; " : ", ")}`]).map((line) => `  ${line}`));
   }
-  field("Not settled", x.unsure);
-  field("Was called", x.was?.join(", "));
   const links = linksOf(said);
   const joined = new Map();
   const add = (verb, other) => joined.set(verb, [...(joined.get(verb) ?? []), other]);
+  const beside = ({ what }) => (what ? ` (${what})` : "");
   for (const l of links) {
-    if (l.from === id) add(l.there, name(l.to));
-    if (l.to === id) add(l.back ?? `${l.there} (from the other side)`, l.says ? `“${l.says}”` : name(l.from));
+    if (l.from === id) add(l.there, name(l.to) + beside(l));
+    if (l.to === id) add(l.back ?? `${l.there} (from the other side)`, l.says ? `“${l.says}”` : name(l.from) + beside(l));
   }
   for (const o of many(x.offers)) add("offers", o.name);
   if (x.service) add("is part of", name(x.service));
   const near = new Set(links.flatMap((l) => (l.says ? [] : l.from === id ? [l.to] : l.to === id ? [l.from] : [])));
   const far = new Set(links.flatMap((l) => (l.says ? [] : near.has(l.from) && !near.has(l.to) && l.to !== id ? [l.to] : near.has(l.to) && !near.has(l.from) && l.from !== id ? [l.from] : [])));
-  const lines = said1.filter(Boolean);
   if (joined.size) lines.push("", ...[...joined].map(([verb, others]) => `  ${verb}: ${[...new Set(others)].join(", ")}`));
   if (far.size) lines.push("", `  One step further: ${[...far].map(name).join(", ")}`);
   return lines.join("\n");

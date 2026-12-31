@@ -64,7 +64,9 @@ function* taken({ model, facts, software }) {
     if (!isFact(field) || toCome(said)) continue;
     const known = facts[field.of];
     for (const x of many(value)) {
-      if (known ? Object.hasOwn(known, x) : field.of !== "decisions" && software.has(x)) continue;
+      // a place on a page stands after a slash, and it is the page that the software knows
+      const could = known && field.of === "pages" ? String(x).split("/").map((_, i, all) => all.slice(0, i + 1).join("/")) : [x];
+      if (known ? could.some((y) => Object.hasOwn(known, y)) : field.of !== "decisions" && software.has(x)) continue;
       if (known) yield [at, `the software has no ${FACTS[field.of]} ${x}${meant(x, Object.keys(known))}`];
       else yield [at, field.of === "decisions" ? `architecture/decisions/ has no decision ${x}` : `the ${FACTS[field.of]} ${x} is in no file of the software any more`];
     }
@@ -97,16 +99,19 @@ function* wording({ model }) {
   for (const { says, at } of sentences(model)) if (caught(says)) yield [at, `“${cut(says)}”: ${caught(says)}`];
 }
 
-/** What serves the larger model serves something that is there. */
+/** What serves the larger model serves something that is there, and what stands in both is there under that name. */
 function* larger({ model, subject, above }) {
   const up = subject?.part_of;
-  for (const goal of model.goals) if (goal.serves && !up) yield [`${goal.id} › serves`, "nothing says where the goal above it stands: `part_of`"];
-  if (!up || !above) return;
-  const wanted = model.goals.flatMap((goal) => many(goal.serves).map((x) => [`${goal.id} › serves`, x.goal, "goal", ["goals"]]));
-  for (const x of many(up.serves)) wanted.push(["part_of › serves", x, "process and no ability", ["processes", "abilities"]]);
-  for (const [at, x, what, parts] of wanted) {
-    const there = [...above].filter(([, y]) => parts.includes(y.part));
-    if (!there.some(([id, y]) => id === x || y.name === x)) yield [at, `${up.name} has no ${what} “${x}”${meant(x, there.map(([id]) => id))}`];
+  const wanted = [
+    ...model.goals.flatMap((goal) => many(goal.serves).map((x) => [`${goal.id} › serves`, x.goal, "no goal", ["goals"]])),
+    ...many(up?.serves).map((x) => ["part_of › serves", x, "no process and no ability", ["processes", "abilities"]]),
+    ...[...thingsOf(model)].filter(({ thing }) => thing.shared).map(({ thing, id }) => [`${id} › shared`, thing.shared === true ? thing.name : thing.shared, "nothing called"]),
+  ];
+  for (const [at, x, none, parts] of wanted) {
+    if (!up) yield [at, "nothing says which larger model this is about: `part_of`"];
+    if (!up || !above) continue;
+    const there = [...above].filter(([, y]) => !parts || parts.includes(y.part));
+    if (!there.some(([id, y]) => id === x || y.name === x)) yield [at, `${up.name} has ${none} “${x}”${meant(x, there.flatMap(([id, y]) => [id, y.name]))}`];
   }
 }
 
@@ -239,6 +244,19 @@ function* examples({ model }) {
   }
 }
 
+/** What the software calls something beside its key, where it says so. */
+const also = (key, title) => (typeof title === "string" && title !== key ? ` (${title})` : "");
+
+/** What an attribute holds belongs to an attribute that is there, and each piece that the software keeps is described. */
+function* nested({ model, facts }) {
+  const pieces = model.data.flatMap((x) => many(x.nested).map((piece) => ({ x, piece, at: `${x.id} › ${piece.name}` })));
+  for (const { x, piece, at } of pieces) {
+    if (!many(x.attributes).includes(piece.of)) yield [at, `“${piece.of}” is no attribute of ${x.name}${meant(piece.of, many(x.attributes))}`];
+    if (piece.example && piece.example.length !== piece.fields.length) yield [at, `its example has ${count(piece.example.length, "value")} for the ${piece.fields.length} under \`fields\``];
+  }
+  for (const [key, title] of Object.entries(facts.nested ?? {})) if (!pieces.some(({ piece }) => piece.key === key)) yield [key, `the software keeps this piece of a document${also(key, title)}, and no attribute names it`];
+}
+
 /** A table of the software keeps one kind of data, and each one is described. */
 function* tables({ model, facts }) {
   const keeps = new Map();
@@ -249,9 +267,7 @@ function* tables({ model, facts }) {
     }
   }
   const named = new Set(model.data.flatMap((x) => many(x.tables)));
-  for (const [table, title] of Object.entries(facts.tables ?? {})) {
-    if (!named.has(table)) yield [table, `the software keeps this table${typeof title === "string" && title !== table ? ` (${title})` : ""}, and no kind of data names it`];
-  }
+  for (const [table, title] of Object.entries(facts.tables ?? {})) if (!named.has(table)) yield [table, `the software keeps this table${also(table, title)}, and no kind of data names it`];
 }
 
 /** Data goes through the states that the software knows. */
@@ -319,12 +335,14 @@ function* delivered({ model }) {
   }
 }
 
-/** Only those ask something of a service whom it is for. */
+/** A part of a service is for people whom the service is for, and only they ask something of it. */
 function* asked({ model, items, name }) {
   for (const s of model.services) {
     for (const x of [s, ...many(s.offers)]) {
-      const served = [...many(s.for), ...many(x.for)];
-      for (const { says, who } of many(x.asks)) for (const id of many(who)) if (items.has(id) && !served.includes(id)) yield [s.id, `${name(id)} would ask “${cut(says)}”, and it is not meant for them`];
+      const at = x === s ? s.id : `${s.id} › ${x.id}`;
+      const served = many(x.for ?? s.for);
+      for (const id of served) if (items.has(id) && !many(s.for).includes(id)) yield [at, `it is meant for ${name(id)}, and the service is not`];
+      for (const { says, who } of many(x.asks)) for (const id of many(who)) if (items.has(id) && !served.includes(id)) yield [at, `${name(id)} would ask “${cut(says)}”, and it is not meant for them`];
     }
   }
 }
@@ -435,15 +453,22 @@ function* owed({ subject }) {
   if (!reliedOn(subject)) for (const { says, due } of unpaid(subject)) yield ["owed", `${says}. Due: ${lower(due)}`];
 }
 
-/** A sentence is short enough to be taken in at once. */
+/** The most words that somebody keeps in mind as one rule. */
+const RULE = 25;
+
+/** A sentence is short enough to be taken in at once, and a rule to be kept in mind. */
 function* long({ model }) {
   for (const { says, at } of sentences(model)) if (tooLong(says)) yield [at, `a sentence of ${tooLong(says)} words. Two would be easier to read`];
+  for (const { id, name } of model.rules) {
+    const words = name.split(/\s+/).length;
+    if (words > RULE) yield [id, `a rule of ${words} words. Say it in one sentence, and the rest under \`why\` and \`example\``];
+  }
 }
 
 /* ------------------------------------------------------------------ all of it */
 
 const WRONG = [
-  names, offered, pieces, taken, files, waiting, wording, larger, processes, steps, rights, used, cases, answers, counted, examples, tables, states, kept,
+  names, offered, pieces, taken, files, waiting, wording, larger, processes, steps, rights, used, cases, answers, counted, examples, nested, tables, states, kept,
   everybody, relief, decided, delivered, asked, goals, measures, products, abilities, journey, parts, borders, overdue, notes, confirmed,
 ];
 const OPEN = [unsure, long, owed];
@@ -471,13 +496,13 @@ export function check(said, { root, software, above, before }) {
 }
 
 /**
- * What the software has and the model never names, by kind. It breaks no rule. Three kinds are not listed: a rule above
- * holds the tables, and a model names only the tests and the decisions that show something.
+ * What the software has and the model never names, by kind. It breaks no rule. Four kinds are not listed: a rule above
+ * holds the tables and the pieces of a document, and a model names only the tests and the decisions that show something.
  */
 export function unsaid({ model }, software) {
   const named = [...allSaid(model)].filter((x) => isFact(x.field)).flatMap((x) => many(x.value).map((name) => `${x.field.of} ${name}`));
   const partOf = partsOf(model);
-  const all = Object.keys(FACTS).filter((kind) => !["tables", "tests", "decisions"].includes(kind))
+  const all = Object.keys(FACTS).filter((kind) => !["tables", "nested", "tests", "decisions"].includes(kind))
     .map((kind) => [kind, Object.keys(software.said[kind] ?? {}).filter((name) => !named.includes(`${kind} ${name}`))]);
   if (model.parts.some((x) => x.code)) all.push(["files", software.code.filter((file) => !partOf(file))]);
   return Object.fromEntries(all.filter(([, names]) => names.length));

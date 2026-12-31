@@ -47,7 +47,8 @@ goals:
   `node architecture/archreator.mjs json > corner-bikes.json`. Nothing is fetched, so nobody else's change breaks yours.
 - `serves:` on `part_of` names the processes and abilities there that this is for. The page opens the work with them.
 - The larger one names the smaller: `model:` on its `products` or `parts`.
-- Neither says again what the other one says.
+- Neither says again what the other one says. What others there depend on stands in both: here with all that is known about it
+  and `shared: yes`, or the name it has there. The page draws a line around it.
 
 ## Where it is heading
 

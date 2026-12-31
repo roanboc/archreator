@@ -37,7 +37,8 @@ starts at the bottom, ask what it is for, and begin there.
 **It grows with what you have to say.** `measures`, `connects`, `security` and `domains` come when they hold something. An
 `organisation` in place of the `app` brings `products`, `journey`, `abilities` and `partners`: what is offered and how it
 pays, how somebody gets from the first contact to the result, what it must be good at, and whom it depends on. The file splits
-into several when it gets long. [Every word](./words.md) has its place in a list that is made from the check itself.
+into several when it gets long. [Every word](./words.md) has its place in a list that is made from the check itself, and an
+organisation can [add its own](./adopting.md#words-of-your-own).
 
 **It says what is.** What is still to come says `planned:`, with the number of its change. What goes with that
 change says `until:`. What nobody has confirmed says `unsure:`, with what has to be found out. What used to be is in Git.
@@ -122,7 +123,7 @@ who decides the rest. Whenever that changes, somebody has to say yes to it, howe
 | What there is | What changes |
 | ------------- | ------------ |
 | **Several areas that decide for themselves** | A folder for each, with somebody who says yes in it. One uses only what another one offers, and the check fails the rest |
-| **An organisation, and products inside it** | Each keeps its own model. The smaller one says which goals, processes and abilities of the larger one it serves, by name. Nothing is fetched, so nobody else's change can break yours |
+| **An organisation, and products inside it** | Each keeps its own model. The smaller one says which goals, processes and abilities of the larger one it serves, by name, and what stands in both because others depend on it. Nothing is fetched, so nobody else's change can break yours |
 | **A direction** | `next:` holds the states to reach, in order and without dates. What each brings and what it ends is marked in the model |
 
 ## Beside the tools you build with

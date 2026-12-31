@@ -5,10 +5,10 @@
  * What a thing says is drawn from the table of words, so nothing a model says is ever missing here: a part that has a
  * picture of its own names the words it has drawn, and the rest follows as a list.
  */
-import { draw } from "./draw.mjs";
+import { POINT, draw } from "./draw.mjs";
 import { LANES, lanes, leads } from "./lanes.mjs";
-import { linksOf, many, widerThan } from "./model.mjs";
-import { between, capital, chip, colour, count, doer, frame, heading, html, icon, marks, named, raw, ruleTable, shape, sign } from "./page.mjs";
+import { linksOf, many, thingsOf, widerThan } from "./model.mjs";
+import { between, capital, chip, colour, count, doer, frame, heading, html, icon, marks, named, raw, ruleTable, shape, sign, too } from "./page.mjs";
 import { PARTS, labelOf } from "./words.mjs";
 
 /** The questions a page answers, in their order. A capital keeps their addresses apart from those of the things. */
@@ -34,7 +34,7 @@ const BACK = /^(reads|uses|takes|holds|depends on|comes from|keeps the rule|is d
 const lower = (x) => (/^([A-Z][a-z]|A )/.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
 /** What proves a thing, and what it is known by elsewhere: it waits behind the switch. */
 const proves = (key, field) => ["fact", "facts", "files"].includes(field.is) || ["was", "source", "model"].includes(key);
-const ASIDE = new Set(["id", "name", "says", "planned", "until", "unsure", "offered"]);
+const ASIDE = new Set(["id", "name", "says", "planned", "until", "unsure", "offered", "shared"]);
 
 export function wholePage(said, { wrong = [], larger, stamp } = {}) {
   const { model, subject, items, changes, decisions } = said;
@@ -43,6 +43,8 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
   const as = (part) => (x) => ({ ...x, part });
   const chips = (ids, more = 0) => html`<div class="chips">${many(ids).map((id) => (it(id) ? chip(it(id)) : id))}${more ? html`<span class="small">and ${more} more</span>` : ""}</div>`;
   const first = (part, n) => chips(model[part].slice(0, n).map((x) => x.id), Math.max(0, model[part].length - n));
+  /** The larger model, as it stands inside a sentence. */
+  const up = (subject.part_of?.name ?? "the larger model").replace(/^The /, "the ");
 
   /* ---------------------------------------------------------------- pieces */
 
@@ -94,23 +96,27 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
   /** Where a thing stands: what leads to it, and what it leads to, under the verb that joins them. What is drawn above it already is not said again. */
   function joined(x, drawn) {
     const [into, on] = [new Map(), new Map()];
-    const add = (side, verb, what) => drawn.includes(verb) || side.set(verb, new Set([...(side.get(verb) ?? []), ...what]));
+    const add = (side, verb, id, what) => drawn.includes(verb) || side.set(verb, (side.get(verb) ?? new Map()).set(id, [...(side.get(verb)?.get(id) ?? []), ...many(what)]));
     for (const l of links) {
       const back = BACK.test(l.there);
-      if (l.from === x.id && !l.inside) add(back ? into : on, l.there, [l.to]);
-      if (l.to === x.id && l.back && !l.says) add(back ? on : into, l.back, [l.from]);
+      if (l.from === x.id && !l.inside) add(back ? into : on, l.there, l.to, l.what);
+      if (l.to === x.id && l.back && !l.says) add(back ? on : into, l.back, l.from, l.what);
     }
-    const above = x.part === "goals" && x.serves ? html`<div><small>Serves, in ${subject.part_of?.name ?? "the larger model"}</small>${x.serves.map((s) => html`<div class="chips"><span class="chip above">${larger?.get(s.goal)?.name ?? s.goal}</span></div><p class="small">${s.why}</p>`)}</div>` : "";
-    const side = (by, more = []) => (by.size || more.some(Boolean) ? html`<div class="side">${[...by].map(([verb, ids]) => html`<div><small>${capital(verb)}</small>${chips([...ids])}</div>`)}${more}</div>` : "");
-    const [left, right] = [side(into), side(on, [...answers(x.id), above])];
+    const serves = x.part === "goals" && x.serves ? html`<div><small>Serves, in ${up}</small>${x.serves.map((s) => html`<div class="chips"><span class="chip above">${larger?.get(s.goal)?.name ?? s.goal}</span></div><p class="small">${s.why}</p>`)}</div>` : "";
+    const all = (ids) => ([...ids.values()].some((what) => what.length) ? [...ids].map(([id, what]) => html`${chips(id)}<p class="small">${what.join(", ")}</p>`) : chips([...ids.keys()]));
+    const side = (by, more = []) => (by.size || more.some(Boolean) ? html`<div class="side">${[...by].map(([verb, ids]) => html`<div><small>${capital(verb)}</small>${all(ids)}</div>`)}${more}</div>` : "");
+    const [left, right] = [side(into), side(on, [...answers(x.id), serves])];
     if (!left && !right) return "";
-    const here = x.part === "processes" ? shape("arrow", html`<strong>${x.name}</strong>`) : x.part === "goals" ? shape("cut", html`<strong>${x.name}</strong>`) : html`<div class="card edge ${colour(x.part)}"><strong>${x.name}</strong></div>`;
+    const form = { processes: "arrow", goals: "cut" }[x.part];
+    const here = form ? shape(form, html`<strong>${x.name}</strong>`, too(x)) : html`<div class="card edge ${colour(x.part)} ${too(x)}"><strong>${x.name}</strong></div>`;
     return html`<h2>How it fits</h2><div class="fits">${left ? html`${left}<i></i>` : ""}<div class="here">${here}</div>${right ? html`<i></i>${right}` : ""}</div>`;
   }
 
-  const card = (x, inside) => html`<a class="card edge ${colour(x.part)} ${x.planned ? "planned" : ""}" href="#${x.id}"><h3>${named(x)}${marks(x)}</h3>${inside}</a>`;
-  const arrow = (p, says = true) => html`<a class="bare" href="#${p.id}">${shape("arrow", html`<span><strong>${p.name}</strong>${marks(p)}${says ? html`<small>${p.says}</small>` : ""}</span>`, p.planned ? "planned" : "")}</a>`;
-  const goal = (g) => html`<a class="bare" href="#${g.id}">${shape("cut", html`<h3>${g.name}${marks(g)}</h3><p>${g.says}</p>`)}</a>`;
+  /** Whether a thing is there yet, and whether the larger model has it too: its line says both. */
+  const lines = (x) => `${x.planned ? "planned" : ""} ${too(x)}`;
+  const card = (x, inside) => html`<a class="card edge ${colour(x.part)} ${lines(x)}" href="#${x.id}"><h3>${named(x)}${marks(x)}</h3>${inside}</a>`;
+  const arrow = (p, says = true) => html`<a class="bare" href="#${p.id}">${shape("arrow", html`<span><strong>${p.name}</strong>${marks(p)}${says ? html`<small>${p.says}</small>` : ""}</span>`, lines(p))}</a>`;
+  const goal = (g) => html`<a class="bare" href="#${g.id}">${shape("cut", html`<h3>${g.name}${marks(g)}</h3><p>${g.says}</p>`, too(g))}</a>`;
   const line = (p) => html`<div class="flowline">${p}</div>`;
   /** A piece of a page under its title, with the one icon for all that stands in it; nothing where nothing is said. */
   const section = (title, body, what) => (many(body).length ? html`${heading(title, what)}${body}` : "");
@@ -129,7 +135,7 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
     return html`${parts.length ? html`<div class="columns">${parts.map((o) => html`<div class="column"${raw(own ? ` id="${o.id}"` : "")}><h3>${own ? o.name : html`<a class="plain" href="#${o.id}">${o.name}</a>`}${marks(o)}</h3>${depth ? html`<p>${o.says}</p>` : ""}${own ? record(o) : ""}${line(all.filter((p) => many(p.offer).includes(o.id)).map((p) => arrow(p, depth > 0)))}${own ? html`${o.for ? html`<p class="small gap">For ${between(o.for.map((w) => it(w)?.name ?? w), ", ")}</p>` : ""}${requests(o.asks)}${answers(o.id)}` : ""}</div>`)}</div>` : ""}
       ${loose.length && parts.length ? html`<p class="small gap">For all of it</p>` : ""}${loose.length ? html`<div class="columns">${loose.map((p) => arrow(p, depth > 0))}</div>` : ""}`;
   }
-  const service = (s, depth, alone) => html`<div class="box ${s.planned ? "planned" : ""}"><div class="head title">${alone ? sign("services") : ""}<div><h2><a class="plain" href="#${s.id}">${s.name}</a>${marks(s)}</h2><p>${s.says}</p></div></div>${inService(s, depth)}</div>`;
+  const service = (s, depth, alone) => html`<div class="box ${lines(s)}"><div class="head title">${alone ? sign("services") : ""}<div><h2><a class="plain" href="#${s.id}">${s.name}</a>${marks(s)}</h2><p>${s.says}</p></div></div>${inService(s, depth)}</div>`;
   /** Things by the domain they belong to, where there is more than one. */
   function byDomain(xs, of) {
     if (model.domains.length < 2) return of(xs);
@@ -143,7 +149,7 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
   /** A product with the services inside it, and the work behind each. */
   const offered = (p) => {
     const held = many(p.services).map(it).filter(Boolean);
-    return html`<div class="box good-box ${p.planned ? "planned" : ""}" style="--n:${Math.max(1, held.length)}"><div class="head title"><div><h2><a class="plain" href="#${p.id}">${p.name}</a>${marks(p)}</h2><p>${p.says}</p></div></div>${held.length ? html`<div class="columns">${held.map((s) => html`<div class="column"><h3><a class="plain" href="#${s.id}">${s.name}</a>${marks(s)}</h3>${line(delivers(s.id).map((q) => arrow(q, false)))}</div>`)}</div>` : ""}</div>`;
+    return html`<div class="box good-box ${lines(p)}" style="--n:${Math.max(1, held.length)}"><div class="head title"><div><h2><a class="plain" href="#${p.id}">${p.name}</a>${marks(p)}</h2><p>${p.says}</p></div></div>${held.length ? html`<div class="columns">${held.map((s) => html`<div class="column"><h3><a class="plain" href="#${s.id}">${s.name}</a>${marks(s)}</h3>${line(delivers(s.id).map((q) => arrow(q, false)))}</div>`)}</div>` : ""}</div>`;
   };
 
   /* ---------------------------------------------------------------- the picture of the data */
@@ -155,22 +161,43 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
     if (!ties.length) return grid(xs.map((x) => card(as("data")(x), html`<p>${x.says}</p>`)));
     return html`${drawing(xs.map((x) => ({ id: x.id, name: x.name, says: xs.length > 12 ? undefined : x.says })), ties, "How the kinds of data relate; the same is said in words on each one's page")}<div class="instead">${grid(xs.map((x) => card(as("data")(x), html`<p>${x.says}</p>${sentences(x)}`)))}</div>`;
   }
+  /** The pieces that an attribute holds, by the kind that holds them: `[[kind, pieces]]`. */
+  function heldIn(x, attribute) {
+    const all = many(x.nested).filter((y) => y.of === attribute);
+    return [...new Set(all.map((y) => y.for))].map((kind) => [kind ?? `Every ${lower(x.name)}`, all.filter((y) => y.for === kind)]);
+  }
+  /** How the two are written: `{ }` follows an attribute that has pieces of its own, and `[ ]` a piece of which there may be several. */
+  const titled = (x, attribute) => (heldIn(x, attribute).length ? `${attribute}\u00a0{\u00a0}` : attribute);
+  const several = (piece) => (piece.many ? `${piece.name}\u00a0[\u00a0]` : piece.name);
+  const attributesOf = (x) => many(x.attributes).flatMap((y) => [titled(x, y), ...heldIn(x, y).map(([kind, pieces]) => `\u2003${kind}: ${pieces.map(several).join(", ")}`)]);
+  /** Such an attribute opened: a column for each kind, with what its pieces say and an example beside it. */
+  function opened(x, attribute) {
+    const kinds = heldIn(x, attribute);
+    const pieces = kinds.flatMap(([, all]) => all);
+    return html`<h2>Inside ${lower(attribute)}</h2><p class="small gap-below">One document { }${pieces.some((y) => y.many) ? ", with lists [ ] in it" : ""}.${pieces.some((y) => y.for) ? " What it holds depends on the kind." : ""}</p>
+      <div class="columns">${kinds.map(([kind, all]) => html`<div class="column"><h3>${kind}</h3>${all.map((y) => html`<div class="piece"><strong>${several(y)}</strong>${y.key ? html` <code class="proof">${y.key}</code>` : ""}<dl class="facts">${y.fields.map((f, i) => row(f, y.example?.[i]))}</dl></div>`)}</div>`)}</div>`;
+  }
   /** One kind of data, with what is known about it and what it is tied to. */
   function around(x) {
     const ties = model.data.flatMap((y) => many(y.ties).filter((t) => (y === x) !== (t.to === x.id)).map((t) => ({ from: y.id, ...t })));
     if (!ties.length) return "";
     const near = model.data.filter((y) => y !== x && ties.some((t) => t.from === y.id || t.to === y.id));
-    return drawing([{ id: x.id, name: x.name, says: x.attributes ? undefined : x.says, more: many(x.attributes) }, ...near.map((y) => ({ id: y.id, name: y.name, says: y.says }))], ties, `${x.name}, and what it is tied to${x.attributes ? `. What is known about it: ${x.attributes.join(", ")}` : ""}`);
+    return drawing([{ id: x.id, name: x.name, says: x.attributes ? undefined : x.says, more: attributesOf(x) }, ...near.map((y) => ({ id: y.id, name: y.name, says: y.says }))], ties, `${x.name}, and what it is tied to${x.attributes ? `. What is known about it: ${x.attributes.join(", ")}` : ""}`);
   }
   let drawings = 0;
-  function drawing(nodes, ties, label, round = 6) {
-    const d = draw(nodes, ties);
+  /** `what` says what the boxes are: a process is an arrow here too, a state is round, and a kind of data has a heading. */
+  function drawing(nodes, ties, label, what = "data") {
+    const [round, pointed] = [what === "states" ? 15 : 6, what === "processes"];
+    const d = draw(nodes, ties, pointed);
     const head = `Head-${++drawings}`;
-    const top = (b) => (b.high === b.head ? html`<rect class="heading" x="${b.x}" y="${b.y}" width="${d.wide}" height="${b.high}" rx="${round}"/>` : html`<path class="heading" d="M${b.x} ${b.y + b.head}v${round - b.head}a${round} ${round} 0 0 1 ${round} ${-round}h${d.wide - 2 * round}a${round} ${round} 0 0 1 ${round} ${round}v${b.head - round}z"/>`);
-    return html`<div class="drawing"><svg viewBox="-2 -2 ${d.width + 4} ${d.height + 4}" style="max-width:${Math.round(d.width * 1.12)}px" role="img" aria-label="${label}">
+    const whole = (b, kind) => (pointed ? html`<path class="${kind}" d="M${b.x} ${b.y}h${d.wide - POINT}l${POINT} ${b.high / 2}l${-POINT} ${b.high / 2}h${POINT - d.wide}z"/>` : html`<rect class="${kind}" x="${b.x}" y="${b.y}" width="${d.wide}" height="${b.high}" rx="${round}"/>`);
+    const top = (b) => (pointed || b.high === b.head ? whole(b, "heading") : html`<path class="heading" d="M${b.x} ${b.y + b.head}v${round - b.head}a${round} ${round} 0 0 1 ${round} ${-round}h${d.wide - 2 * round}a${round} ${round} 0 0 1 ${round} ${round}v${b.head - round}z"/>`);
+    const first = (b) => b.y + 21 + (pointed ? (b.high - b.head) / 2 : 0);
+    const thing = (b) => (what === "states" ? undefined : it(b.id));
+    return html`<div class="drawing ${colour(pointed ? what : "data")}"><svg viewBox="-2 -2 ${d.width + 4} ${d.height + 4}" style="max-width:${Math.round(d.width * 1.12)}px" role="img" aria-label="${label}">
       <defs><marker id="${head}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1l8 4-8 4"/></marker></defs>
       ${d.lines.map((l) => html`<path class="tie" d="${l.path}" ${raw(`marker-${l.turned ? "start" : "end"}="url(#${head})"`)}/>`)}
-      ${d.boxes.map((b) => html`<a${raw(it(b.id) ? ` href="#${b.id}"` : "")}><rect class="sheet" x="${b.x}" y="${b.y}" width="${d.wide}" height="${b.high}" rx="${round}"/>${top(b)}${b.name.map((t, i) => html`<text class="name" x="${b.x + 12}" y="${b.y + 21 + i * 19}">${t}</text>`)}${[[b.says, b.head], [b.more, b.middle]].map(([lines, y]) => lines.map((t, i) => html`<text class="more" x="${b.x + 12}" y="${b.y + y + 19 + i * 17}">${t}</text>`))}${b.says.length && b.more.length ? html`<path class="rule" d="M${b.x} ${b.y + b.middle}h${d.wide}"/>` : ""}<rect class="edge" x="${b.x}" y="${b.y}" width="${d.wide}" height="${b.high}" rx="${round}"/></a>`)}
+      ${d.boxes.map((b) => html`<a${raw(thing(b) ? ` href="#${b.id}"` : "")}>${whole(b, "sheet")}${top(b)}${b.name.map((t, i) => html`<text class="name" x="${b.x + 12}" y="${first(b) + i * 19}">${t}</text>`)}${[[b.says, b.head], [b.more, b.middle]].map(([lines, y]) => lines.map((t, i) => html`<text class="more" x="${b.x + 12}" y="${b.y + y + 19 + i * 17}">${t}</text>`))}${b.says.length && b.more.length ? html`<path class="rule" d="M${b.x} ${b.y + b.middle}h${d.wide}"/>` : ""}${whole(b, `edge ${thing(b) ? too(thing(b)) : ""}`)}</a>`)}
       ${d.lines.flatMap((l) => l.words).map((w) => html`<text x="${w.x}" y="${w.y}"${raw(w.left ? ' text-anchor="end"' : "")}>${w.says}</text>`)}
     </svg></div>`;
   }
@@ -179,7 +206,14 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
     const moves = model.processes.flatMap((p) => many(p.steps).flatMap((s) => many(s.data).filter((d) => d.thing === x.id && d.to).map((d) => ({ ...d, says: s.name }))));
     if (!moves.some((m) => m.from)) return "";
     const starts = (state) => moves.filter((m) => !m.from && m.to === state).map((m) => `Starts with: ${lower(m.says)}`);
-    return drawing(Object.keys(x.states).map((s) => ({ id: s, name: s, more: [...new Set(starts(s))] })), moves.filter((m) => m.from), `The states of ${lower(x.name)}: ${Object.keys(x.states).join(", ")}`, 15);
+    return drawing(Object.keys(x.states).map((s) => ({ id: s, name: s, more: [...new Set(starts(s))] })), moves.filter((m) => m.from), `The states of ${lower(x.name)}: ${Object.keys(x.states).join(", ")}`, "states");
+  }
+  /** What one process hands on to another: an arrow between the two with the thing on it. On a narrow page the same in words. */
+  function handing() {
+    const ties = model.processes.flatMap((p) => many(p.hands).map((h) => ({ from: p.id, to: h.to, says: h.what })));
+    const met = model.processes.filter((p) => ties.some((t) => t.from === p.id || t.to === p.id));
+    const link = (id) => html`<a href="#${id}">${it(id)?.name ?? id}</a>`;
+    return ties.length ? html`${drawing(met.map(({ id, name }) => ({ id, name })), ties, "What one process hands on to another; the same is said in words on each one's page", "processes")}<div class="instead"><ul class="dots">${ties.map((t) => html`<li>${link(t.from)} hands on to ${link(t.to)}: ${lower(t.says)}</li>`)}</ul></div>` : [];
   }
   /** The same in words: the ties of one kind of data, and on its own page those that lead to it. */
   const sentences = (x, whole) => {
@@ -190,7 +224,7 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
   /* ---------------------------------------------------------------- the questions */
 
   const RULES = [...new Set(model.rules.map((r) => r.group ?? ""))].map((g) => [g, model.rules.filter((r) => (r.group ?? "") === g)]);
-  const ruleLine = (r) => html`<li><a href="#${r.id}"><span>${r.name}${marks(r)}</span><span class="small">${HELD[r.held]}</span></a></li>`;
+  const ruleLine = (r) => html`<li><a class="${too(r)}" href="#${r.id}"><span>${r.name}${marks(r)}</span><span class="small">${HELD[r.held]}</span></a></li>`;
   const open = [...items.values()].filter((x) => x.unsure);
   const owed = many(subject.owed).filter((x) => ["owed", undefined].includes(x.state));
   const settled = many(subject.owed).filter((x) => !owed.includes(x));
@@ -211,7 +245,7 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
         ["Work", "rules", "What must always hold", model.rules.length && (RULES.length > 1 ? html`<p class="small">${capital(count(model.rules.length, "rule"))}, by when they are met</p><ul class="dots">${RULES.slice(0, 6).map(([g, rs]) => html`<li>${g || "At any time"} <span class="small">(${rs.length})</span></li>`)}</ul>` : html`<ul class="dots">${model.rules.slice(0, 3).map((r) => html`<li>${r.name}</li>`)}</ul>${model.rules.length > 3 ? html`<p class="small">and ${model.rules.length - 3} more</p>` : ""}`)],
         ["Offer", "abilities", "What we must be good at", model.abilities.length && chips(model.abilities.filter((a) => !a.part_of).map((a) => a.id))],
         ["Work", "measures", "How we know", model.measures.length && first("measures", 5)],
-        ["Built", "parts", "What does it", (model.parts.length || model.connects.length) && html`${first("parts", 7)}${model.connects.length ? html`<p class="small gap">It works with ${between([...new Set(model.connects.map((c) => c.with))].slice(0, 5), ", ")}</p>` : ""}${todo.length ? html`<p class="small gap">${capital(count(todo.length, "security measure"))} still to do</p>` : ""}`],
+        ["Built", "parts", "What does it", (model.parts.length || model.connects.length) && html`${first("parts", 7)}${model.connects.length ? html`<p class="small gap">It works with: ${between([...new Set(model.connects.map((c) => lower(c.with)))].slice(0, 5), "; ")}</p>` : ""}${todo.length ? html`<p class="small gap">${capital(count(todo.length, "security measure"))} still to do</p>` : ""}`],
         ["Next", "next", "What comes next", coming && html`${subject.stage ? html`<p>${subject.stage.now}${subject.stage.next ? html`, moving to ${lower(subject.stage.next)}` : ""}</p>` : ""}<ul class="dots">${[...many(subject.next).filter((n) => !["reached", "given up"].includes(n.state)).slice(0, 4).map((n) => n.name), ...waiting.map((c) => html`${c.title} <span class="small">(a change that is open)</span>`)].map((x) => html`<li>${x}</li>`)}</ul>${[[owed.length, "still owed"], [many(subject.risks).length, "not safe yet"], [open.length, "not confirmed by anybody"]].filter(([n]) => n).map(([n, what]) => html`<p class="small">${capital(count(n, "thing"))} ${what}</p>`)}`],
       ].filter(([, , , body]) => body);
       return html`<h1 id="${subject.id}">${subject.name}</h1><p class="lede">${subject.says}</p>${record(subject)}
@@ -238,14 +272,15 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
     Offer: (model.products.length || model.journey.length || model.abilities.length || model.partners.length) && (() => {
       const tops = model.abilities.filter((a) => !a.part_of);
       return html`${section("Products", model.products.length ? html`<div class="grid three">${model.products.map(product)}</div>` : [], "products")}
-        ${section("How the value reaches people", model.journey.length ? html`<ol class="stages" style="--n:${model.journey.length > 5 ? Math.ceil(model.journey.length / 2) : model.journey.length}">${model.journey.map((j) => html`<li><a class="bare" href="#${j.id}">${shape("arrow good", html`<span><strong>${j.name}</strong>${marks(j)}<small>${j.says}</small></span>`, j.planned ? "planned" : "")}</a></li>`)}</ol>` : [], "journey")}
-        ${section("What we must be good at", tops.length ? html`<div class="columns">${tops.map((a) => html`<div class="column"><h3><a class="plain" href="#${a.id}">${a.name}</a>${marks(a)}</h3><p>${a.says}</p>${chips(model.abilities.filter((b) => b.part_of === a.id).map((b) => b.id))}${lacking(a)}</div>`)}</div>` : [], "abilities")}
+        ${section("How the value reaches people", model.journey.length ? html`<ol class="stages" style="--n:${model.journey.length > 5 ? Math.ceil(model.journey.length / 2) : model.journey.length}">${model.journey.map((j) => html`<li><a class="bare" href="#${j.id}">${shape("arrow good", html`<span><strong>${j.name}</strong>${marks(j)}<small>${j.says}</small></span>`, lines(j))}</a></li>`)}</ol>` : [], "journey")}
+        ${section("What we must be good at", tops.length ? html`<div class="columns">${tops.map((a) => html`<div class="column ${too(a)}"><h3><a class="plain" href="#${a.id}">${a.name}</a>${marks(a)}</h3><p>${a.says}</p>${chips(model.abilities.filter((b) => b.part_of === a.id).map((b) => b.id))}${lacking(a)}</div>`)}</div>` : [], "abilities")}
         ${section("Whom we depend on", grid(model.partners.map((p) => card(as("partners")(p), html`<p>${p.says}</p>`))), "partners")}`;
     }),
     Work() {
       const does = (id) => model.processes.filter((p) => p.owner === id || many(p.steps).some((s) => s.who === id || many(s.also).includes(id)));
-      return html`${workAbove.length ? html`<div class="band"><div><small>In ${subject.part_of.name}, this is for</small><div class="goals">${workAbove.map((x) => html`<strong>${x}</strong>`)}</div></div></div><p class="verb">gets done with</p>` : ""}${model.services.length > 1 ? section("What people get", services(model.services, 1), "services") : services(model.services, 1)}
+      return html`${workAbove.length ? html`<div class="band"><div><small>In ${up}, this is for</small><div class="goals">${workAbove.map((x) => html`<strong>${x}</strong>`)}</div></div></div><p class="verb">gets done with</p>` : ""}${model.services.length > 1 ? section("What people get", services(model.services, 1), "services") : services(model.services, 1)}
         ${Object.entries(BANDS).map(([band, title]) => section(title, grid(loose.filter((p) => (p.band ?? "delivery") === band).map((p) => arrow(p))), "processes"))}
+        ${section("What one hands on to another", handing(), "processes")}
         ${section("Who it is for, and who does the work", grid(model.people.map((p) => card(as("people")(p), html`<p>${p.says}</p>${does(p.id).length ? html`<p class="small">Works in: ${between(does(p.id).map((x) => lower(x.name)), ", ")}</p>` : ""}`))), "people")}
         ${section("What must always hold", RULES.map(([g, rs]) => html`${g ? html`<h3 class="gap">${g}</h3>` : ""}<ul class="rules">${rs.map(ruleLine)}</ul>`), "rules")}
         ${section("How we know", grid(model.measures.map((m) => card(as("measures")(m), html`<p>${m.says}</p>${m.target ? html`<p class="small">Target: ${lower(m.target)}</p>` : ""}`))), "measures")}`;
@@ -260,7 +295,7 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
         ${section("What it works with", grid(model.connects.map((c) => card(as("connects")(c), html`<p>${c.with}: data ${GOES[c.does]}</p>`))), "connects")}
         ${model.security ? html`<div id="security">${heading("What protects it", "security")}</div>${model.security.note ? html`<p>${model.security.note}</p>` : ""}${model.security.checklist.map((g) => html`<h3 class="gap">${g.group} <span class="small">${g.measures.filter((m) => m.state !== "to_do").length} of ${g.measures.length}</span></h3><ul class="checks">${g.measures.map((m) => html`<li class="${m.state === "to_do" ? "todo" : ""}">${icon(m.state === "to_do" ? "risk" : "yes")}<div><strong>${m.says}</strong>${m.state === "to_do" ? html` <b class="mark unsure">to do</b>` : ""}<p>${m.how}</p>${m.files ? html`<p class="proof">${files(m.files)}</p>` : ""}</div></li>`)}</ul>`)}` : ""}`),
     Next: (coming || changes.length || decisions.length) && (() => html`
-        ${subject.stage ? html`<p class="lede">It is ${/^[aeiou]/i.test(subject.stage.now) ? "an" : "a"} ${lower(subject.stage.now)}${subject.stage.now === "Production" ? ": people rely on it" : ""}${subject.stage.next ? html`, moving to ${lower(subject.stage.next)}` : ""}.${subject.stage.question ? html` It has to answer: ${subject.stage.question}` : ""}</p>` : ""}
+        ${subject.stage ? html`<p class="lede">It is ${subject.stage.now === "Production" ? "in production: people rely on it" : `${/^[aeiou]/i.test(subject.stage.now) ? "an" : "a"} ${lower(subject.stage.now)}`}${subject.stage.next ? html`, moving to ${lower(subject.stage.next)}` : ""}.${subject.stage.question ? html` It has to answer: ${subject.stage.question}` : ""}</p>` : ""}
         ${section("The next steps, in order", subject.next && html`<ol class="pairs">${subject.next.map((n) => html`<li id="${n.id}"><div><h3>${n.name}${n.state ? html` <b class="mark">${n.state}</b>` : ""}${marks(n)}</h3><p>${n.says}</p>${record(n)}</div><div>${n.waits_for ? html`<p><span class="small">It waits for</span> ${lower(n.waits_for)}</p>` : ""}${n.goals ? chips(n.goals) : ""}</div></li>`)}</ol>`, "next")}
         ${section("Changes that are open", waiting.length ? html`<ul class="pairs">${waiting.map((c) => html`<li><div><h3>${c.title}</h3><p>${c.why}</p></div><p>${c.question ? html`<span class="small">It waits for an answer</span> ${c.question}` : ""}</p></li>`)}</ul>` : [], "changes")}
         ${section("What is still owed before people rely on it", owed.length ? html`<ul class="pairs">${owed.map((x) => html`<li><p>${x.says}</p><p><span class="small">Due</span> ${lower(x.due)}${x.how ? html`. ${x.how}` : ""}</p></li>`)}</ul>` : [], "owed")}
@@ -297,7 +332,7 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
         ${many(s.data).map((d) => html`<small>${capital(d.does)} <a href="#${d.thing}">${lower(it(d.thing)?.name ?? d.thing)}</a>${d.from && d.to ? html`: from ${lower(d.from)} to ${lower(d.to)}` : d.to ? html`: ${lower(d.to)}` : d.from ? html`, which is ${lower(d.from)}` : ""}${d.sets ? html` (${between(d.sets.map(lower), ", ")})` : ""}</small>`)}
         ${s.kind === "wait" ? html`<small>It waits here</small>` : ""}${s.rule ? html`<small><a href="#${s.rule}">${it(s.rule)?.name ?? s.rule}</a></small>` : ""}${leads(steps, i).filter((w) => !w.on).map((w) => html`<small>${w.says ?? "Then"}: ${goes(w.to)}</small>`)}${s.note ? html`<small>${s.note}</small>` : ""}
         <small class="proof">${s.allowed ? html`permission <code>${s.allowed}</code> ` : ""}${s.page ? html`page <code>${s.page}</code> ` : ""}${many(s.tested_by).map((t) => html`<code>${t}</code> `)}</small>`;
-      return [["steps", "band", "exceptions", "starts", "gives"], html`${steps.length || !inside.length ? section("Step by step", lanes(x, items, step)) : html`<dl class="facts">${row("It starts with", x.starts)}${row("It gives", x.gives)}</dl>`}
+      return [["steps", "band", "exceptions", "starts", "gives", "hands"], html`${steps.length || !inside.length ? section("Step by step", lanes(x, items, step)) : html`<dl class="facts">${row("It starts with", x.starts)}${row("It gives", x.gives)}</dl>`}
         ${section("It is made of", inside.map((p) => html`<div class="fits"><div class="side">${p.starts}</div><i></i><div class="here">${arrow(p)}</div><i></i><div class="side">${p.gives}</div></div>`))}
         ${section("What goes another way", x.exceptions && html`<ul class="pairs">${x.exceptions.map((e) => html`<li><p>${e.name}</p><p>${e.says}<span class="proof">${many(e.tested_by).map((t) => html` <code>${t}</code>`)}</span></p></li>`)}</ul>`)}`, ["is made of"]];
     },
@@ -307,7 +342,7 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
     data(x) {
       const [drawn, moves] = [around(x), x.states && going(x)];
       const states = x.states && shown(PARTS.data.fields.states, x.states);
-      return [["ties", "examples", "attributes", "states"], html`${drawn}${x.attributes && !x.examples ? html`<div class="${drawn ? "instead" : ""}"><h2>What is known about it</h2><ul class="dots">${x.attributes.map((a) => html`<li>${a}</li>`)}</ul></div>` : ""}${sentences(x, true)}${section("What it goes through", states && (moves ? html`${moves}<div class="instead">${states}</div><p class="proof small">In the software: ${states}</p>` : html`<p>${states}</p>`))}${section("What one looks like", x.examples && html`<div class="wide"><table><thead><tr>${x.attributes.map((a) => html`<th scope="col">${a}</th>`)}</tr></thead><tbody>${x.examples.map((e) => html`<tr>${e.map((c) => html`<td>${c}</td>`)}</tr>`)}</tbody></table></div>`)}`];
+      return [["ties", "examples", "attributes", "states", "nested"], html`${drawn}${x.attributes && !x.examples ? html`<div class="${drawn ? "instead" : ""}"><h2>What is known about it</h2><ul class="dots">${x.attributes.map((a) => html`<li>${titled(x, a)}</li>`)}</ul></div>` : ""}${sentences(x, true)}${[...new Set(many(x.nested).map((y) => y.of))].map((attribute) => opened(x, attribute))}${section("What it goes through", states && (moves ? html`${moves}<div class="instead">${states}</div><p class="proof small">In the software: ${states}</p>` : html`<p>${states}</p>`))}${section("What one looks like", x.examples && html`<div class="wide"><table><thead><tr>${x.attributes.map((a) => html`<th scope="col">${titled(x, a)}</th>`)}</tr></thead><tbody>${x.examples.map((e) => html`<tr>${e.map((c) => html`<td>${c}</td>`)}</tr>`)}</tbody></table></div>`)}`];
     },
     abilities: (x) => [[], (() => {
       const inside = model.abilities.filter((a) => a.part_of === x.id);
@@ -323,13 +358,13 @@ export function wholePage(said, { wrong = [], larger, stamp } = {}) {
     const path = [...(part === "processes" ? new Set([...many(top.offer).map((o) => it(o)?.service), ...many(top.services)]) : []), ...wider.map((y) => y.id)].filter((id) => it(id)).map((id) => [id, it(id).name]);
     const rest = fields({ ...x, part }, PARTS[part].fields, drawn);
     return html`<section id="${x.id}" data-view="${view}" class="one-of-${part}"><p class="way"><a href="#${view}">${icon("back")} ${VIEWS[view]}</a>${path.map(([id, name]) => html` <span>›</span> <a href="#${id}">${name}</a>`)}</p>
-      <div class="head title">${sign(x.ai ? "ai" : part)}<div><h1>${x.name}</h1><p class="what">${x.ai ? "An AI member of the team" : NOUNS[part]}${marks(x)}</p></div></div>${x.says ? html`<p class="lede">${x.says}</p>` : ""}${x.unsure ? html`<p class="unsure-note">Nobody has confirmed: ${lower(x.unsure)}</p>` : ""}
+      <div class="head title">${sign(x.ai ? "ai" : part)}<div><h1>${x.name}</h1><p class="what">${x.ai ? "An AI member of the team" : NOUNS[part]}${x.shared ? `. In ${up} too${x.shared === true ? "" : `, as “${x.shared}”`}` : ""}${marks(x)}</p></div></div>${x.says ? html`<p class="lede">${x.says}</p>` : ""}${x.unsure ? html`<p class="unsure-note">Nobody has confirmed: ${lower(x.unsure)}</p>` : ""}
       ${body}${rest.length ? html`<dl class="facts gap">${rest}</dl>` : ""}${joined({ ...x, part }, joins)}
       <dl class="facts proof gap">${row("Its name in the file", html`<code>${x.id}</code>`)}${row("Architects call it", NAMES[part] ?? PARTS[part].archimate)}</dl></section>`;
   };
 
   const known = Object.entries({ ...VIEWS, Next: coming ? VIEWS.Next : "What changed" }).filter(([k]) => views[k]);
-  const body = html`<header class="bar"><nav aria-label="Questions">${known.map(([k, name]) => html`<a href="#${k}">${name}</a>`)}</nav><label class="switch"><input type="checkbox"> Show the evidence</label></header>
+  const body = html`<header class="bar"><nav aria-label="Questions">${known.map(([k, name]) => html`<a href="#${k}">${name}</a>`)}</nav><div class="aside">${[...thingsOf(model)].some(({ thing: x }) => x.shared) ? html`<span class="too">In ${up} too</span>` : ""}<label class="switch"><input type="checkbox"> Show the evidence</label></div></header>
 <main>${wrong.length ? html`<div class="wrong"><strong>${capital(count(wrong.length, "thing"))} here ${wrong.length === 1 ? "is" : "are"} not right yet</strong><ul class="dots">${wrong.slice(0, 12).map((w) => html`<li><code>${w.where}</code> ${w.why}</li>`)}</ul></div>` : ""}
 ${known.map(([k, name]) => html`<section id="${k}">${k === "Page" ? "" : html`<div class="head title">${ABOUT[k] ? sign(ABOUT[k]) : ""}<h1>${name}</h1></div>`}${views[k]()}</section>`)}
 ${Object.entries(PARTS).filter(([, p]) => !p.one).flatMap(([part]) => model[part].map((x) => thing(part, x)))}
@@ -368,21 +403,21 @@ const SCRIPT = `(() => {
 const CSS = `
 .bar{position:sticky;top:0;z-index:2;display:flex;gap:4px 18px;align-items:center;justify-content:space-between;background:var(--sheet);border-bottom:1px solid var(--rule);padding:0 max(18px,calc(50vw - 562px))}
 .bar nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}.bar nav a{padding:13px 12px 11px;border-bottom:3px solid transparent;color:var(--ink-2);text-decoration:none;white-space:nowrap;font-weight:600;font-size:.95rem}.bar nav a:hover{color:var(--ink)}.bar nav a[aria-current]{color:var(--you);border-color:var(--you)}
-.switch{display:flex;gap:7px;align-items:center;font-size:.88rem;color:var(--ink-2);white-space:nowrap;cursor:pointer}.switch input{accent-color:var(--you);width:16px;height:16px;margin:0}
+.aside{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--ink-2)}.aside .too{border-radius:5px;padding:1px 9px}.switch{display:flex;gap:7px;align-items:center;white-space:nowrap;cursor:pointer}.switch input{accent-color:var(--you);width:16px;height:16px;margin:0}
 .live:not(.evidence) .proof{display:none}main>section{margin-bottom:0}html:not(.live) main>section+section{border-top:1px solid var(--rule);margin-top:44px;padding-top:30px}
-.plain{color:inherit;text-decoration:none}a.plain:hover{text-decoration:underline;text-underline-offset:3px}.gap{margin-top:14px}.gap-below{margin-bottom:10px}
+.plain{color:inherit;text-decoration:none}a.plain:hover{text-decoration:underline;text-underline-offset:3px}.gap{margin-top:14px}h3.gap{margin-bottom:7px}.gap-below{margin-bottom:10px}
 .way{margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.95rem}.way a{display:inline-flex;gap:6px;align-items:center}.title{gap:14px;margin-bottom:4px}.what{color:var(--ink-3);margin-top:3px}
 .dots{display:grid;gap:4px;color:var(--ink-2)}.dots>li{position:relative;padding-left:16px}.dots>li::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--ink-3)}
 .boxes{margin-bottom:14px}.boxes .box{margin:0}.boxes .columns>*{flex-basis:100%}.offers{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}.offers>.box{flex:var(--n) 1 calc(var(--n)*230px);margin:0;min-width:0}.good-box{border-color:var(--good)}.pairs p+.chips{margin-top:7px}.asks{margin:14px 0 0;display:grid;gap:9px}.asks dt{color:var(--ink);font-weight:600;font-size:.94rem}.asks dd{margin:0;color:var(--ink-2);font-size:.94rem}
-.fits{display:flex;align-items:stretch;margin-top:4px}.fits .side{flex:1 1 0;display:grid;gap:11px;align-content:center;min-width:0;background:var(--band);border-radius:12px;padding:13px 15px;max-width:460px}.fits .side small{display:block;margin-bottom:5px}.fits .side .chips+p{margin:5px 0 0}.fits .gap{margin-top:0}.fits+.fits{margin-top:8px}.fits .here{flex:0 1 250px;align-self:center;min-width:150px}.fits .here :is(.cut,.arrow){height:auto}
+.fits{display:flex;align-items:stretch;margin-top:4px}.fits .side{flex:1 1 0;display:grid;gap:11px;align-content:center;min-width:0;background:var(--band);border-radius:12px;padding:13px 15px;max-width:460px}.fits .side small{display:block;margin-bottom:5px}.fits .side .chips+p{margin:5px 0 0}.fits .side p+.chips{margin-top:9px}.fits .gap{margin-top:0}.fits+.fits{margin-top:8px}.fits .here{flex:0 1 250px;align-self:center;min-width:150px}.fits .here :is(.cut,.arrow){height:auto}
 .fits>i{flex:0 0 40px;align-self:center;height:2px;margin:0 5px;background:var(--ink-3);position:relative}.fits>i::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:8px solid var(--ink-3);border-right:0}.chip.above{background:var(--you);color:var(--on-you)}
 .stages{display:flex;flex-wrap:wrap;gap:6px}.stages>li{flex:1 1 max(170px,100%/var(--n) - 6px)}.stages :is(a,.arrow){height:100%}.arrow.good{background:var(--good)}.arrow.good>span{background:var(--good-bg);height:100%;align-items:flex-start}.edge{border-top:3px solid var(--c)}
 .one-of-rules .title h1{font-size:clamp(1.3rem,1.1rem + 1vw,1.7rem)}main>section>.title+*{margin-top:18px}
 .states{display:inline-flex;flex-wrap:wrap;gap:6px}.states>span{border:1px solid var(--knows);border-radius:99px;padding:1px 11px;background:var(--knows-bg);color:var(--ink);font-size:.92rem}.states code{margin-left:6px}
-.drawing{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px;margin-top:16px;overflow-x:auto}.drawing svg{display:block;width:100%;margin:0 auto}.drawing text{font-size:13px;fill:var(--ink-2);paint-order:stroke;stroke:var(--sheet);stroke-width:4px}.drawing .name{font-size:14.5px;font-weight:700;fill:var(--ink);stroke:none}.drawing .more{fill:var(--ink-2);stroke:none}.drawing .sheet{fill:var(--sheet)}.drawing .edge{fill:none;stroke:var(--knows);stroke-width:1.5}.drawing .rule{stroke:var(--rule)}.drawing .heading{fill:var(--knows-bg)}.drawing a:hover .name{text-decoration:underline}.drawing .tie,.drawing marker path{fill:none;stroke:var(--ink-3);stroke-width:1.4}.drawing+p,.instead+p{margin-top:9px}.instead{display:none;margin-top:16px}
+.drawing{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px;margin-top:16px;overflow-x:auto}.drawing svg{display:block;width:100%;margin:0 auto}.drawing text{font-size:13px;fill:var(--ink-2);paint-order:stroke;stroke:var(--sheet);stroke-width:4px}.drawing .name{font-size:14.5px;font-weight:700;fill:var(--ink);stroke:none}.drawing .more{fill:var(--ink-2);stroke:none}.drawing .sheet{fill:var(--sheet)}.drawing .edge{fill:none;stroke:var(--c);stroke-width:1.5}.drawing .edge.too{stroke:var(--you);stroke-width:3}.drawing .rule{stroke:var(--rule)}.drawing .heading{fill:var(--b)}.drawing a:hover .name{text-decoration:underline}.drawing .tie,.drawing marker path{fill:none;stroke:var(--ink-3);stroke-width:1.4}.drawing+p,.instead+p{margin-top:9px}.instead{display:none;margin-top:16px}
 .checks{display:grid;gap:8px}.checks li{display:flex;gap:11px;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}.checks .icon{color:var(--new);margin-top:.2em}.checks .todo{border-color:var(--changed)}.checks .todo .icon{color:var(--changed)}
-blockquote{margin:0 0 16px;padding:4px 0 4px 16px;border-left:3px solid var(--you);font-size:1.12rem;color:var(--ink)}.kept{display:inline-flex;gap:7px;align-items:center;margin:0 0 16px;padding:4px 14px 4px 10px;border-radius:99px;background:var(--new-bg);color:var(--new);font-weight:650;font-size:.94rem}.unsure-note,.wrong{background:var(--changed-bg);border:1px solid var(--changed);border-radius:10px;padding:11px 15px;margin:0 0 20px;color:var(--ink)}.facts.small>div{grid-template-columns:auto minmax(0,1fr)}.facts.small{gap:2px;margin-top:2px}
-@media (max-width:940px){html{scroll-padding-top:126px}.bar{flex-wrap:wrap;padding:0 10px}.switch{padding:0 4px 9px}.bar nav{flex:1 0 100%}}
+blockquote{margin:0 0 16px;padding:4px 0 4px 16px;border-left:3px solid var(--you);font-size:1.12rem;color:var(--ink)}.kept{display:inline-flex;gap:7px;align-items:center;margin:0 0 16px;padding:4px 14px 4px 10px;border-radius:99px;background:var(--new-bg);color:var(--new);font-weight:650;font-size:.94rem}.unsure-note,.wrong{background:var(--changed-bg);border:1px solid var(--changed);border-radius:10px;padding:11px 15px;margin:0 0 20px;color:var(--ink)}.piece{border-left:2px solid var(--rule);padding-left:11px}.column>*+.piece{margin-top:11px}.piece .facts{gap:3px;margin-top:3px}.piece .facts>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}.piece .facts>div>*{font-size:.9rem}.facts.small>div{grid-template-columns:auto minmax(0,1fr)}.facts.small{gap:2px;margin-top:2px}
+@media (max-width:940px){html{scroll-padding-top:126px}.bar{flex-wrap:wrap;padding:0 10px}.aside{padding:0 4px 9px}.bar nav{flex:1 0 100%}}
 @media (max-width:720px){.drawing{display:none}.instead{display:block}.fits{flex-direction:column}.fits+.fits{margin-top:24px}.fits .side{flex:none;max-width:none;width:100%}.fits .here{flex:none;width:100%}.fits>i{flex:0 0 18px;width:2px;height:18px;margin:5px 0}.fits>i::after{right:-4px;top:auto;bottom:-1px;border:5px solid transparent;border-top:8px solid var(--ink-3);border-bottom:0}}
 @media print{.bar{display:none}main>section,main>section[hidden]{display:block!important;content-visibility:visible!important}main>section+section{border-top:1px solid var(--rule);margin-top:26px;padding-top:18px}}
 `;

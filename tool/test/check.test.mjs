@@ -2,10 +2,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compare } from "../src/compare.mjs";
-import { holds, read, stands } from "../src/model.mjs";
+import { holds, ownWords, read, stands } from "../src/model.mjs";
+import { stringify } from "yaml";
 import { checked, filesWith, find, project, reader, said } from "./shop.mjs";
 
 const NOTE = "architecture/changes/1_book-a-repair-online.md";
+/** The things of a larger model, where one is at hand. */
+const TOWN = new Map([["quiet-streets", { id: "quiet-streets", name: "Quiet streets", part: "goals" }]]);
 
 test("the shop has nothing wrong and nothing open", () => {
   assert.deepEqual(said().wrong, []);
@@ -38,7 +41,9 @@ const MISTAKES = [
   ["the model of a part that is not there", (m) => (m.parts[1].model = "parts/texts"), /text-sender › model: the project has no parts\/texts/],
   ["a source that is not there", (m) => (m.goals[0].source = "architecture/sources/2026-03-01_owner.md"), /ready-as-promised › source: the project has no architecture\/sources\/2026-03-01_owner\.md/],
   ["a decision that is not there", (m) => (m.rules[0].decisions = 4), /architecture\/decisions\/ has no decision 4/],
-  ["a goal above, and no larger model", (m) => (m.goals[0].serves = { goal: "x", why: "y" }), /nothing says where the goal above it stands/],
+  ["a goal above, and no larger model", (m) => (m.goals[0].serves = { goal: "x", why: "y" }), /ready-as-promised › serves: nothing says which larger model this is about: `part_of`/],
+  ["something in both, and no larger model", (m) => (m.goals[0].shared = "yes"), /ready-as-promised › shared: nothing says which larger model this is about: `part_of`/],
+  ["something in both that the larger model does not have", (m) => ((m.organisation.part_of = { name: "The town" }), (m.goals[0].shared = "Quiet street")), /ready-as-promised › shared: The town has nothing called “Quiet street”\. Did you mean Quiet streets\?/, { above: TOWN }],
   // the software, looked at by name
   ["a table the software no longer has", (m) => (find(m.data, "booking").tables = "orders"), /the table orders is in no file of the software any more/],
   ["a state the software calls otherwise", (m) => (find(m.data, "booking").states.Ready = "done"), /booking › states: the state done is in no file of the software any more/],
@@ -81,6 +86,9 @@ const MISTAKES = [
   // the data
   ["data that is kept nowhere", (m) => (delete find(m.data, "free-slots").tables, (m.parts[0].keeps = ["booking", "customer-details"])), /free-slots: it does not say where it is kept/],
   ["an example that does not fit", (m) => Object.assign(find(m.data, "booking"), { attributes: ["Bike", "Day"], examples: [["Red"]] }), /booking: example 1 has 1 value, and there are 2 attributes/],
+  ["a piece of an attribute nobody named", (m) => Object.assign(find(m.data, "booking"), { attributes: ["Bike", "Report"], nested: { of: "Reports", name: "Checks", fields: "What was checked" } }), /booking › Checks: “Reports” is no attribute of Booking\. Did you mean Report\?/],
+  ["an example that does not fit the piece", (m) => Object.assign(find(m.data, "booking"), { attributes: "Report", nested: { of: "Report", name: "Checks", fields: ["What was checked", "Whether it is right"], example: "The brakes" } }), /booking › Checks: its example has 1 value for the 2 under `fields`/],
+  ["a piece of a document that nobody described", () => {}, /checks: the software keeps this piece of a document \(What was checked\), and no attribute names it/, { facts: { nested: { checks: "What was checked" } } }],
   ["another system's data that nothing brings", (m) => (find(m.data, "free-slots").mastered_by = "Calendar") && (m.connects = [{ id: "till", name: "Till", with: "The till", does: "reads", through: "By hand" }]), /free-slots: no connection brings it from Calendar, which owns it/],
   // the people, the services and the goals
   ["a customer nothing is for", (m) => m.people.push({ id: "supplier", name: "Supplier", says: "Sells us parts.", jobs: "Sell parts" }), /supplier: this is a customer, and nothing is meant for them/],
@@ -91,6 +99,8 @@ const MISTAKES = [
   ["a service nobody delivers", (m) => m.services.push({ id: "rental", name: "Bike rental", says: "A bike for a day.", for: "customer", goals: "no-waiting" }), /rental: nothing delivers it/],
   ["a part of a service that nobody delivers", (m) => m.services[0].offers.push({ id: "a-loan", name: "A loan", says: "A bike meanwhile." }), /bike-repair › a-loan: nothing delivers this part of it/],
   ["a request of somebody it is not for", (m) => (m.services[0].asks = { says: "Which bikes are late?", how: "They look", who: "mechanic" }), /bike-repair: Mechanic would ask “Which bikes are late\?”, and it is not meant for them/],
+  ["a part for somebody the service is not for", (m) => (m.services[0].offers[0].for = "mechanic"), /bike-repair › [\w-]+: it is meant for Mechanic, and the service is not/],
+  ["a request of somebody the part is not for", (m) => (m.services[0].for = ["customer", "front-desk"]) && Object.assign(m.services[0].offers[0], { for: "customer", asks: { says: "Which bikes are late?", how: "They look", who: "front-desk" } }), /bike-repair › [\w-]+: Front desk would ask “Which bikes are late\?”, and it is not meant for them/],
   ["a goal without a sign", (m) => delete m.goals[0].shown_by, /ready-as-promised: how will anybody know that it is reached\?/],
   ["a goal nothing serves", (m) => m.services[0].goals.shift(), /ready-as-promised: nothing works towards it/],
   ["a measure without a target", (m) => (m.measures = [{ id: "calls", name: "Calls", says: "How many call.", formula: "Counted by hand" }]), /calls: it has no target, and the software does not count it either/],
@@ -110,7 +120,7 @@ const MISTAKES = [
 
 for (const [title, change, answer, { facts, ...more } = {}] of MISTAKES) {
   test(title, () => {
-    const { wrong } = said(change, { ...more, facts: facts ? reader() : undefined });
+    const { wrong } = said(change, { ...more, facts: facts && { ...reader(), ...facts } });
     assert.ok(wrong.some((x) => answer.test(x)), `expected ${answer}, got:\n${wrong.join("\n") || "nothing"}`);
   });
 }
@@ -119,6 +129,12 @@ test("what nobody confirmed is open, and nothing more is asked of it", () => {
   const { wrong, open } = said((m) => m.goals.push({ id: "fewer-thefts", name: "Fewer bikes are stolen", says: "Two were last year.", unsure: "Whether the owner wants this" }));
   assert.deepEqual(wrong, []);
   assert.deepEqual(open, ["Fewer bikes are stolen: Whether the owner wants this"]);
+});
+
+test("a rule as long as a paragraph is open, and stops nothing", () => {
+  const { wrong, open } = said((m) => (m.rules[0].name = "A bike that is lent out has a name beside it. ".repeat(3).trim()));
+  assert.deepEqual(wrong, []);
+  assert.match(open.join("\n"), /: a rule of 33 words\. Say it in one sentence, and the rest under `why` and `example`/);
 });
 
 test("what a prototype owes, and a long sentence, are open and stop nothing", () => {
@@ -162,6 +178,26 @@ test("the last row of a table may be for everybody whom no other row names", () 
   const row = (who, how) => ({ when: [who], then: [how] });
   const { wrong } = said((m) => Object.assign(m.rules[0].table, { needs: ["Who brings the bike"], rows: [row("A member", "Pays at the end of the month"), row("A shop", "Pays by invoice"), row("", "Pays at the counter")] }));
   assert.deepEqual(wrong, []);
+});
+
+test("a place on a page is held to the page that the software knows", () => {
+  const wrong = (page) => said((m) => (m.parts[0].pages = page), { facts: reader() }).wrong;
+  assert.deepEqual(wrong("book/free-slots"), []);
+  assert.deepEqual(wrong("books/free-slots"), ["booking-page › pages: the software has no page books/free-slots"]);
+});
+
+test("a word of your own says what it means and what it holds, and leaves the others as they are", () => {
+  const says = (words) => ownWords([{ at: "architecture/words.yaml", text: stringify(words) }]).map((x) => `${x.where}: ${x.why}`.replace("architecture/words.yaml › ", ""));
+  assert.deepEqual(says({ data: { colour: { is: "colour", says: "Its colour" } } }), ["data › colour: a word may hold text, texts, yes, files, oneOf, fact, facts, thing, things, and not colour"]);
+  assert.deepEqual(says({ data: { colour: { is: "texts" } } }), ["data › colour: nothing says what this word means: `says`"]);
+  assert.deepEqual(says({ data: { colour: { is: "oneOf", says: "Its colour" } } }), ["data › colour: nothing says which words it may be: `options`"]);
+  assert.match(says({ parts: { screens: { is: "facts", of: "screens", says: "Its screens" } } })[0], /^parts › screens: nothing says what of the software it names: `of`, one of roles, /);
+  assert.deepEqual(says({ data: { size: { is: "thing", says: "Its size" } } }), ["data › size: nothing says what may stand in it: `fields`"]);
+  assert.deepEqual(says({ goals: { state: { is: "text" } } }), ["goals › state: this word is there already, and it holds oneOf"]);
+  assert.deepEqual(says({ goals: ["state"] }), ["goals: words belong here, each with what it says"]);
+  assert.deepEqual(says({ orders: { paid: "Whether it is paid" } }), ["orders: a model has no such part, so it has no words to add to"]);
+  assert.deepEqual(says({ facts: { tools: ["tool"] } }), ["facts › tools: say what one of them is called, such as `tools: tool`"]);
+  assert.deepEqual(says({}), []);
 });
 
 test("a domain keeps to itself what it does not offer", () => {

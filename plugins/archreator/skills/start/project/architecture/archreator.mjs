@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ArChreator 0.11.0: https://github.com/roanboc/archreator
+ * ArChreator 0.12.0: https://github.com/roanboc/archreator
  *
  * Made from tool/src there, so change it there. A project keeps this copy, and needs nothing else to check itself:
  *   node architecture/archreator.mjs
@@ -5561,7 +5561,7 @@ function tooLong(says, most = 34) {
 }
 
 // src/words.mjs
-var field = (is, says, more) => ({ is, says, ...more }), text = (says) => field("text", says), texts = (says) => field("texts", says), yes = (says) => field("yes", says), files = (says) => field("files", says), rows = (under, says) => field("rows", says, { under }), pairs = (says) => field("pairs", says), when = (says) => field("when", says), oneOf = (options, says) => field("oneOf", says, { options }), ref = (to, verbs, says) => field("ref", says, { to, verbs }), refs = (to, verbs, says) => field("refs", says, { to, verbs }), fact = (of, says) => field("fact", says, { of }), facts = (of, says) => field("facts", says, { of }), thing = (fields, says) => field("thing", says, { fields }), things = (fields, says) => field("things", says, { fields }), must = (x) => ({ ...x, must: !0 }), isRef = ({ is }) => is === "ref" || is === "refs", isFact = ({ is }) => is === "fact" || is === "facts", isText = ({ is }) => is === "text" || is === "texts", labelOf = ({ says }) => says.split(/[:;,.(]/)[0].trim(), NAMED = {
+var field = (is, says, more) => ({ is, says, ...more }), text = (says) => field("text", says), texts = (says) => field("texts", says), yes = (says) => field("yes", says), yesOr = (says) => field("yesOr", says), files = (says) => field("files", says), rows = (under, says) => field("rows", says, { under }), pairs = (says) => field("pairs", says), when = (says) => field("when", says), oneOf = (options, says) => field("oneOf", says, { options }), ref = (to, verbs, says) => field("ref", says, { to, verbs }), refs = (to, verbs, says) => field("refs", says, { to, verbs }), fact = (of, says) => field("fact", says, { of }), facts = (of, says) => field("facts", says, { of }), thing = (fields, says) => field("thing", says, { fields }), things = (fields, says) => field("things", says, { fields }), must = (x) => ({ ...x, must: !0 }), isRef = ({ is }) => is === "ref" || is === "refs", isFact = ({ is }) => is === "fact" || is === "facts", isText = ({ is }) => is === "text" || is === "texts", labelOf = ({ says }) => says.split(/[:;,.(]/)[0].trim(), NAMED = {
   id: must(text("The key that other things name it by: small words with hyphens between them, such as `book-a-repair`")),
   name: must(text("What people call it"))
 }, SAID = { ...NAMED, says: must(text("What it is, in one sentence or two")) }, KNOWN = {
@@ -5572,6 +5572,7 @@ var field = (is, says, more) => ({ is, says, ...more }), text = (says) => field(
   planned: when("Still to come, with what brings it"),
   until: when("There today, with what takes it away"),
   offered: yes("Open to the other domains. Left out, it serves only its own"),
+  shared: yesOr("It stands in the larger model too, since others there depend on it: `yes`, or the name it has there"),
   ...KNOWN
 }, COMMON = { ...NAMED, ...SHARED }, STAGES = ["Prototype", "Production"], HELD = ["stops", "does", "flags", "in_part", "counted", "people"], BANDS = ["direction", "delivery", "support", "improvement"], STEP = {
   ...NAMED,
@@ -5837,6 +5838,10 @@ var field = (is, says, more) => ({ is, says, ...more }), text = (says) => field(
       starts: must(text("What starts it")),
       needs: text("What has to be there before it can start"),
       gives: must(text("What is there once it is done")),
+      hands: things({
+        to: must(ref("processes", ["hands on to", "gets something from"], "The process that gets it")),
+        what: must(text("The thing that is handed on"))
+      }, "What it hands on to other processes"),
       owner: must(ref("people", ["is answered for by", "answers for"], "Who answers for it")),
       rules: refs("rules", ["keeps the rule", "is kept in"], "The rules that hold from its first step to its last"),
       measures: refs("measures", ["is measured by", "measures"], "The measures that tell how well it goes"),
@@ -5901,6 +5906,15 @@ var field = (is, says, more) => ({ is, says, ...more }), text = (says) => field(
       states: pairs("The states it goes through, each as people say it and as the software does"),
       attributes: texts("What is written down about each one"),
       examples: { ...rows("attributes", "Examples that are made up, each with a value under every attribute"), many: !0 },
+      nested: things({
+        of: must(text("The attribute that holds it")),
+        for: text("The kinds that have this piece; left out, every one has it"),
+        name: must(text("What this piece of it is called")),
+        key: fact("nested", "What the software calls it"),
+        many: yes("There may be several"),
+        fields: must(texts("What is written down in it")),
+        example: texts("An example that is made up, with a value for each")
+      }, "What an attribute holds, where it has pieces of its own, such as a document or JSON"),
       ties: things({
         says: must(text("The words between the two, read from this one, such as `is made for`")),
         to: must(ref("data", ["is tied to", "is tied to"], "The data at the other end")),
@@ -6016,15 +6030,44 @@ var field = (is, says, more) => ({ is, says, ...more }), text = (says) => field(
   { name: "As it grows", says: "Each when the model has something to say there", parts: ["measures", "connects", "security", "domains"] },
   { name: "For an organisation", says: "`organisation` stands in place of `app`, and these come with it", parts: ["organisation", "products", "journey", "abilities", "partners"] }
 ], FACTS = {
-  ...Object.fromEntries("roles permissions pages tables tests indicators operations commands jobs decisions".split(" ").map((all) => [all, all.slice(0, -1)])),
-  operations: "group of operations"
+  ...Object.fromEntries("roles permissions pages tables nested tests indicators operations commands jobs decisions".split(" ").map((all) => [all, all.slice(0, -1)])),
+  operations: "group of operations",
+  nested: "piece of a document"
 }, NOUN = {
   "*": "thing",
   offers: "part of a service",
   principles: "principle",
   next: "next step",
   ...Object.fromEntries(Object.entries(PARTS).map(([key, part]) => [key, part.noun]))
-};
+}, SORTS = ["text", "texts", "yes", "files", "oneOf", "fact", "facts", "thing", "things"];
+function addWords({ facts: facts2, all, ...parts2 }, say) {
+  let wrong = (there, { is, says, of, options }, inner) => {
+    if (there && is !== there.is) return `this word is there already, and it holds ${there.is}`;
+    if (!there && !SORTS.includes(is)) return `a word may hold ${SORTS.join(", ")}, and not ${is}`;
+    if (!says) return "nothing says what this word means: `says`";
+    if (is === "oneOf" && !options?.length) return "nothing says which words it may be: `options`";
+    if (isFact({ is }) && !FACTS[of]) return `nothing says what of the software it names: \`of\`, one of ${Object.keys(FACTS).join(", ")}`;
+    if (["thing", "things"].includes(is) && !inner && !there) return "nothing says what may stand in it: `fields`";
+  }, add = (fields, words2, at) => {
+    if (typeof words2 != "object" || Array.isArray(words2)) return say(at, "words belong here, each with what it says");
+    for (let [key, given2] of Object.entries(words2 ?? {})) {
+      let there = fields[key], { fields: inner, must: must2, ...more } = typeof given2 == "string" ? { says: given2 } : given2 ?? {}, word = { is: "text", ...there, ...more, ...[!0, "yes"].includes(must2) && { must: !0 } }, why = wrong(there, word, inner);
+      if (why) {
+        say(`${at} › ${key}`, why);
+        continue;
+      }
+      word.options && (word.options = word.options.map(String)), inner && add(word.fields ??= {}, inner, `${at} › ${key}`), fields[key] = word;
+    }
+  };
+  for (let [kind, one] of Object.entries(facts2 ?? {}))
+    typeof one == "string" ? FACTS[kind] = one : say(`facts › ${kind}`, "say what one of them is called, such as `tools: tool`");
+  if (all) {
+    add(COMMON, all, "all");
+    for (let { one, fields } of Object.values(PARTS)) for (let key of Object.keys(one ? {} : all)) COMMON[key] && (fields[key] = COMMON[key]);
+  }
+  for (let [part, words2] of Object.entries(parts2))
+    PARTS[part] ? add(PARTS[part].fields, words2, part) : say(part, "a model has no such part, so it has no words to add to");
+}
 
 // src/model.mjs
 var many = (x) => [x ?? []].flat(), isWords = (x) => typeof x == "string" && x.trim() !== "", oneLine = (x) => x.trim().split(/\s+/).join(" ");
@@ -6075,6 +6118,7 @@ function reader(say) {
     files: several(text2),
     facts: several(word),
     yes: (x, at) => x === !0 || x === "yes" || no(at, "it says yes, or is left out"),
+    yesOr: (x, at) => x === !0 || x === "yes" || text2(x, at),
     oneOf: (x, at, field2) => field2.many ? many(x).length === field2.many ? several(option)(x, at, field2) : no(at, `it takes ${field2.many} words, each one of ${field2.options.join(", ")}`) : option(x, at, field2),
     pairs: (x, at) => Array.isArray(x) ? Object.fromEntries(several(text2)(x, at).map((ours) => [ours, null])) : !x || typeof x != "object" ? no(at, "words belong here: a list of them, or each with the software's word beside it") : Object.fromEntries(Object.entries(x).map(([ours, theirs]) => [ours, theirs === null ? null : String(theirs)])),
     rows: (x, at, field2) => field2.many ? Array.isArray(x) ? each(row, x, at) : no(at, "a list belongs here, and each of its rows is a list too") : row(x, at),
@@ -6125,6 +6169,11 @@ function partsIn({ at, text: text2 }, say) {
   let all = doc.toJS() ?? {};
   return typeof all == "object" && !Array.isArray(all) ? Object.entries(all) : (say(at, "a file begins with the name of a part, such as `goals:`"), []);
 }
+var OWN = "architecture/words.yaml";
+function ownWords(files3) {
+  let found = [], file = files3.find(({ at }) => at === OWN);
+  return file && addWords(Object.fromEntries(partsIn(file, (where, why) => found.push({ where, why })) ?? []), (at, why) => found.push({ where: `${OWN} › ${at}`, why })), found;
+}
 function listIn(text2 = "") {
   let lines = [""];
   for (let line2 of text2.split(`
@@ -6165,8 +6214,8 @@ function* named(model, subject) {
   for (let part of ["principles", "next"]) for (let x of many(subject?.[part])) yield { ...x, part };
   for (let { id, domain, offers } of model.services) for (let x of many(offers)) yield { ...x, ...domain && { domain }, part: "offers", service: id };
 }
-function read(files3) {
-  let found = [], say = (where, why) => found.push({ where, why }), readThing = reader(say), model = Object.fromEntries(Object.keys(PARTS).map((part) => [part, PARTS[part].one ? null : []])), ours = files3.filter(({ at }) => at.endsWith(".yaml")).map((file) => ({ at: file.at, parts: partsIn(file, say) }));
+function read(files3, found = []) {
+  let say = (where, why) => found.push({ where, why }), readThing = reader(say), model = Object.fromEntries(Object.keys(PARTS).map((part) => [part, PARTS[part].one ? null : []])), ours = files3.filter(({ at }) => at.endsWith(".yaml") && at !== OWN).map((file) => ({ at: file.at, parts: partsIn(file, say) })), from = {};
   for (let { at, parts: parts2 = [] } of ours) {
     let [, folder, deeper] = at.split("/");
     for (let [part, value] of parts2) {
@@ -6174,6 +6223,7 @@ function read(files3) {
         say(at, `a model has no part '${part}'${meant(part, Object.keys(PARTS))}`);
         continue;
       }
+      (from[part] ??= []).push(at);
       let { one, fields } = PARTS[part];
       if (one)
         model[part] && say(at, `'${part}' was said before, and a model has only one`), model[part] = readThing(value, part, fields) ?? null;
@@ -6191,7 +6241,7 @@ function read(files3) {
   let items = /* @__PURE__ */ new Map();
   for (let x of named(model, subject))
     x.id && (x.id.split("-").every((w) => /^[a-z0-9]+$/.test(w)) || say(x.id, "an id has small letters and numbers, with hyphens between its words"), items.has(x.id) ? say(x.id, `${items.get(x.id).name} and ${x.name} have the same id`) : items.set(x.id, x));
-  return { model, subject, items, changes: notes(files3), decisions: documents(files3, "decisions"), found, files: ours.map(({ at }) => at) };
+  return { model, subject, items, changes: notes(files3), decisions: documents(files3, "decisions"), found, from, files: ours.map(({ at }) => at) };
 }
 function* thingsOf(model) {
   for (let part of Object.keys(PARTS)) for (let thing2 of many(model[part])) yield { part, thing: thing2, id: thing2.id ?? part };
@@ -6218,11 +6268,11 @@ function linksOf({ model, items }) {
   for (let { part, thing: thing2, id, key, value, field: field2, holder } of allSaid(model)) {
     if (!isRef(field2)) continue;
     let [there, back] = field2.verbs;
-    key === "thing" && ([there, back] = [holder.does, DONE[holder.does]]), key === "to" && ([there, back] = [holder.says, void 0]);
-    let from = items.get(holder.id)?.part === "next" ? holder.id : id, says = PARTS[part].one && !holder.id ? holder.says : void 0, whole = holder === thing2;
+    key === "thing" && ([there, back] = [holder.does, DONE[holder.does]]), key === "to" && holder.says && ([there, back] = [holder.says, void 0]);
+    let from = items.get(holder.id)?.part === "next" ? holder.id : id, says = PARTS[part].one && !holder.id ? holder.says : void 0, { what } = holder, whole = holder === thing2 || !!what;
     for (let to of many(value)) {
-      let same2 = [from, to, there, says].join(" ");
-      to === from || !items.has(to) || links.has(same2) && !whole || links.set(same2, { from, to, there, back, ...!whole && from === id && { inside: !0 }, ...says && { says } });
+      let same2 = [from, to, there, says, what].join(" ");
+      to === from || !items.has(to) || links.has(same2) && !whole || links.set(same2, { from, to, there, back, ...!whole && from === id && { inside: !0 }, ...says && { says }, ...what && { what } });
     }
   }
   return [...links.values()];
@@ -6258,8 +6308,10 @@ function* taken({ model, facts: facts2, software: software2 }) {
     let { field: field2, value, at } = said2;
     if (!isFact(field2) || toCome(said2)) continue;
     let known = facts2[field2.of];
-    for (let x of many(value))
-      (known ? Object.hasOwn(known, x) : field2.of !== "decisions" && software2.has(x)) || (known ? yield [at, `the software has no ${FACTS[field2.of]} ${x}${meant(x, Object.keys(known))}`] : yield [at, field2.of === "decisions" ? `architecture/decisions/ has no decision ${x}` : `the ${FACTS[field2.of]} ${x} is in no file of the software any more`]);
+    for (let x of many(value)) {
+      let could = known && field2.of === "pages" ? String(x).split("/").map((_, i, all) => all.slice(0, i + 1).join("/")) : [x];
+      (known ? could.some((y) => Object.hasOwn(known, y)) : field2.of !== "decisions" && software2.has(x)) || (known ? yield [at, `the software has no ${FACTS[field2.of]} ${x}${meant(x, Object.keys(known))}`] : yield [at, field2.of === "decisions" ? `architecture/decisions/ has no decision ${x}` : `the ${FACTS[field2.of]} ${x} is in no file of the software any more`]);
+    }
   }
 }
 function* files2({ model, root }) {
@@ -6281,14 +6333,15 @@ function* wording({ model }) {
   for (let { says, at } of sentences(model)) caught(says) && (yield [at, `“${cut(says)}”: ${caught(says)}`]);
 }
 function* larger({ model, subject, above }) {
-  let up = subject?.part_of;
-  for (let goal of model.goals) goal.serves && !up && (yield [`${goal.id} › serves`, "nothing says where the goal above it stands: `part_of`"]);
-  if (!up || !above) return;
-  let wanted = model.goals.flatMap((goal) => many(goal.serves).map((x) => [`${goal.id} › serves`, x.goal, "goal", ["goals"]]));
-  for (let x of many(up.serves)) wanted.push(["part_of › serves", x, "process and no ability", ["processes", "abilities"]]);
-  for (let [at, x, what, parts2] of wanted) {
-    let there = [...above].filter(([, y]) => parts2.includes(y.part));
-    there.some(([id, y]) => id === x || y.name === x) || (yield [at, `${up.name} has no ${what} “${x}”${meant(x, there.map(([id]) => id))}`]);
+  let up = subject?.part_of, wanted = [
+    ...model.goals.flatMap((goal) => many(goal.serves).map((x) => [`${goal.id} › serves`, x.goal, "no goal", ["goals"]])),
+    ...many(up?.serves).map((x) => ["part_of › serves", x, "no process and no ability", ["processes", "abilities"]]),
+    ...[...thingsOf(model)].filter(({ thing: thing2 }) => thing2.shared).map(({ thing: thing2, id }) => [`${id} › shared`, thing2.shared === !0 ? thing2.name : thing2.shared, "nothing called"])
+  ];
+  for (let [at, x, none, parts2] of wanted) {
+    if (up || (yield [at, "nothing says which larger model this is about: `part_of`"]), !up || !above) continue;
+    let there = [...above].filter(([, y]) => !parts2 || parts2.includes(y.part));
+    there.some(([id, y]) => id === x || y.name === x) || (yield [at, `${up.name} has ${none} “${x}”${meant(x, there.flatMap(([id, y]) => [id, y.name]))}`]);
   }
 }
 function* processes({ model, items, name }) {
@@ -6366,14 +6419,20 @@ function* examples({ model }) {
   for (let { id, examples: all, attributes } of model.data)
     for (let [i, x] of many(all).entries()) x.length !== many(attributes).length && (yield [id, `example ${i + 1} has ${count(x.length, "value")}, and there are ${count(many(attributes).length, "attribute")}`]);
 }
+var also = (key, title) => typeof title == "string" && title !== key ? ` (${title})` : "";
+function* nested({ model, facts: facts2 }) {
+  let pieces3 = model.data.flatMap((x) => many(x.nested).map((piece) => ({ x, piece, at: `${x.id} › ${piece.name}` })));
+  for (let { x, piece, at } of pieces3)
+    many(x.attributes).includes(piece.of) || (yield [at, `“${piece.of}” is no attribute of ${x.name}${meant(piece.of, many(x.attributes))}`]), piece.example && piece.example.length !== piece.fields.length && (yield [at, `its example has ${count(piece.example.length, "value")} for the ${piece.fields.length} under \`fields\``]);
+  for (let [key, title] of Object.entries(facts2.nested ?? {})) pieces3.some(({ piece }) => piece.key === key) || (yield [key, `the software keeps this piece of a document${also(key, title)}, and no attribute names it`]);
+}
 function* tables({ model, facts: facts2 }) {
   let keeps = /* @__PURE__ */ new Map();
   for (let x of model.data)
     for (let table of x.planned ? [] : many(x.tables))
       keeps.has(table) ? yield [x.id, `the table ${table} is said to keep ${keeps.get(table).name} already`] : keeps.set(table, x);
   let named3 = new Set(model.data.flatMap((x) => many(x.tables)));
-  for (let [table, title] of Object.entries(facts2.tables ?? {}))
-    named3.has(table) || (yield [table, `the software keeps this table${typeof title == "string" && title !== table ? ` (${title})` : ""}, and no kind of data names it`]);
+  for (let [table, title] of Object.entries(facts2.tables ?? {})) named3.has(table) || (yield [table, `the software keeps this table${also(table, title)}, and no kind of data names it`]);
 }
 function* states({ model, facts: facts2, software: software2 }) {
   for (let { id, planned, tables: kept2, states: all = {} } of model.data) {
@@ -6422,8 +6481,9 @@ function* delivered({ model }) {
 function* asked({ model, items, name }) {
   for (let s of model.services)
     for (let x of [s, ...many(s.offers)]) {
-      let served = [...many(s.for), ...many(x.for)];
-      for (let { says, who } of many(x.asks)) for (let id of many(who)) items.has(id) && !served.includes(id) && (yield [s.id, `${name(id)} would ask “${cut(says)}”, and it is not meant for them`]);
+      let at = x === s ? s.id : `${s.id} › ${x.id}`, served = many(x.for ?? s.for);
+      for (let id of served) items.has(id) && !many(s.for).includes(id) && (yield [at, `it is meant for ${name(id)}, and the service is not`]);
+      for (let { says, who } of many(x.asks)) for (let id of many(who)) items.has(id) && !served.includes(id) && (yield [at, `${name(id)} would ask “${cut(says)}”, and it is not meant for them`]);
     }
 }
 function* goals({ model, subject }) {
@@ -6485,8 +6545,13 @@ function* unsure({ model }) {
 function* owed({ subject }) {
   if (!reliedOn(subject)) for (let { says, due } of unpaid(subject)) yield ["owed", `${says}. Due: ${lower(due)}`];
 }
+var RULE = 25;
 function* long({ model }) {
   for (let { says, at } of sentences(model)) tooLong(says) && (yield [at, `a sentence of ${tooLong(says)} words. Two would be easier to read`]);
+  for (let { id, name } of model.rules) {
+    let words2 = name.split(/\s+/).length;
+    words2 > RULE && (yield [id, `a rule of ${words2} words. Say it in one sentence, and the rest under \`why\` and \`example\``]);
+  }
 }
 var WRONG = [
   names,
@@ -6505,6 +6570,7 @@ var WRONG = [
   answers,
   counted,
   examples,
+  nested,
   tables,
   states,
   kept,
@@ -6535,7 +6601,7 @@ function check(said2, { root, software: software2, above, before }) {
   return { wrong: once([...said2.found, ...breaks(WRONG)]), open: once(breaks(OPEN)), checked: reach(known) };
 }
 function unsaid({ model }, software2) {
-  let named3 = [...allSaid(model)].filter((x) => isFact(x.field)).flatMap((x) => many(x.value).map((name) => `${x.field.of} ${name}`)), partOf = partsOf(model), all = Object.keys(FACTS).filter((kind) => !["tables", "tests", "decisions"].includes(kind)).map((kind) => [kind, Object.keys(software2.said[kind] ?? {}).filter((name) => !named3.includes(`${kind} ${name}`))]);
+  let named3 = [...allSaid(model)].filter((x) => isFact(x.field)).flatMap((x) => many(x.value).map((name) => `${x.field.of} ${name}`)), partOf = partsOf(model), all = Object.keys(FACTS).filter((kind) => !["tables", "nested", "tests", "decisions"].includes(kind)).map((kind) => [kind, Object.keys(software2.said[kind] ?? {}).filter((name) => !named3.includes(`${kind} ${name}`))]);
   return model.parts.some((x) => x.code) && all.push(["files", software2.code.filter((file) => !partOf(file))]), Object.fromEntries(all.filter(([, names2]) => names2.length));
 }
 
@@ -6655,7 +6721,7 @@ function bare(field2, value) {
   if (value !== void 0)
     return field2.is === "pairs" ? Object.keys(value) : field2.is === "thing" ? said(value, field2.fields) : field2.is === "things" ? value.map((x) => ({ ...said(x, field2.fields), ...x.until ? { until: !0 } : {} })) : value;
 }
-var said = (x, fields) => Object.fromEntries(Object.entries(fields).filter(([k, f]) => x[k] !== void 0 && !ASIDE.has(k) && !PROOF.has(f.is)).map(([k, f]) => [k, bare(f, x[k])])), fieldsOf = (part) => part === "subject" ? PARTS.app.fields : ["principles", "next"].includes(part) ? PARTS.app.fields[part].fields : part === "steps" ? PARTS.processes.fields.steps.fields : PARTS[part].fields;
+var said = (x, fields) => Object.fromEntries(Object.entries(fields).filter(([k, f]) => x[k] !== void 0 && !ASIDE.has(k) && !PROOF.has(f.is)).map(([k, f]) => [k, bare(f, x[k])])), WITHIN = { principles: "app", next: "app", steps: "processes", offers: "services" }, fieldsOf = (part) => (PARTS[WITHIN[part]]?.fields[part] ?? PARTS[part === "subject" ? "app" : part]).fields;
 function words(was, is, fields) {
   let [a2, b] = [said(was, fields), said(is, fields)];
   return Object.keys(fields).filter((k) => k !== "id" && JSON.stringify(a2[k]) !== JSON.stringify(b[k])).map((key) => ({ key, was: was[key], is: is[key] }));
@@ -6672,7 +6738,7 @@ function pairs2(before, after, fields) {
 }
 function texts2(field2, value, items) {
   let name = (id) => items.get(id)?.name ?? String(id), one = (x, fields) => {
-    let rest = Object.entries(fields).filter(([k, f]) => !["id", "name", "says"].includes(k) && x[k] !== void 0 && !ASIDE.has(k) && !PROOF.has(f.is)).map(([k, f]) => texts2(f, x[k], items).join(", ")), first = [x.name, x.says].filter(Boolean).join(": ") || rest.shift();
+    let rest = Object.entries(fields).filter(([k, f]) => !["id", "name", "says"].includes(k) && x[k] !== void 0 && !ASIDE.has(k) && !PROOF.has(f.is)).map(([k, f]) => f.is === "yes" ? labelOf(f) : texts2(f, x[k], items).join(", ")), first = [x.name, x.says].filter(Boolean).join(": ") || rest.shift();
     return rest.length ? `${first} (${rest.join("; ")})` : first;
   };
   switch (field2.is) {
@@ -6680,7 +6746,8 @@ function texts2(field2, value, items) {
     case "refs":
       return many(value).map(name);
     case "yes":
-      return ["yes"];
+    case "yesOr":
+      return [value === !0 ? "yes" : value];
     case "pairs":
       return Object.keys(value);
     case "thing":
@@ -6797,7 +6864,7 @@ var Markup = class {
   ...moving(x),
   x.offered && html` <b class="mark">other domains may use it</b>`,
   x.unsure && html` <b class="mark unsure">not confirmed</b>`
-], named2 = (x) => html`${x.name}${x.ai ? html` <b class="mark">AI</b>` : ""}`, chip = (x) => html`<a class="chip ${colour(x.part)}" href="#${x.id}">${named2(x)}${moving(x)}</a>`, shape = (kind, inside2, more = "") => html`<span class="${kind} ${more}"><span>${inside2}</span></span>`, ruleTable = (table, more = () => {
+], named2 = (x) => html`${x.name}${x.ai ? html` <b class="mark">AI</b>` : ""}`, too = (x) => x.shared ? "too" : "", chip = (x) => html`<a class="chip ${colour(x.part)} ${too(x)}" href="#${x.id}">${named2(x)}${moving(x)}</a>`, shape = (kind, inside2, more = "") => html`<span class="${kind} ${more}"><span>${inside2}</span></span>`, ruleTable = (table, more = () => {
 }) => html`<div class="wide"><table><thead><tr>${[...table.needs, ...table.gives].map((x) => html`<th scope="col">${x}</th>`)}</tr></thead><tbody>${table.rows.map((row, i) => {
   let state = more(row, i);
   return html`<tr class="${state ?? ""}">${row.when.map((x) => html`<td>${x || "anything"}</td>`)}${row.then.map((x) => html`<td><b>${x}</b></td>`)}</tr>`;
@@ -6836,8 +6903,8 @@ p{margin:0;color:var(--ink-2)}ul,ol{margin:0;padding:0;list-style:none}small,.sm
 .icon{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .sign{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:.45em;flex:none;color:var(--c);background:var(--b);font-size:.86rem}
 .why{--c:var(--why);--b:var(--why-bg)}.good{--c:var(--good);--b:var(--good-bg)}.does{--c:var(--does);--b:var(--does-bg)}.knows{--c:var(--knows);--b:var(--knows-bg)}.soft{--c:var(--soft);--b:var(--soft-bg)}.runs{--c:var(--runs);--b:var(--runs-bg)}
-.title .sign{font-size:1.75rem}.chip{display:inline-block;padding:3px 12px;border:1px solid transparent;border-radius:14px;background:var(--b);color:var(--ink);text-decoration:none;line-height:1.3;max-width:100%;font-size:.94rem}
-a.chip:hover{border-color:var(--c)}a.card:hover{border-color:var(--you)}:is(a.card,.bare):hover :is(h3,strong){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.chips{display:flex;flex-wrap:wrap;gap:7px}
+.title .sign{font-size:1.75rem}.chip{display:inline-block;padding:2px 11px;border:2px solid transparent;border-radius:15px;background:var(--b);color:var(--ink);text-decoration:none;line-height:1.3;max-width:100%;font-size:.94rem}
+.too{box-shadow:0 0 0 2px var(--you)}:is(.chip,.box).too{border-color:var(--you);box-shadow:none}a.chip:hover{border-color:var(--c)}a.card:hover{border-color:var(--you)}:is(a.card,.bare):hover :is(h3,strong){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.chips{display:flex;flex-wrap:wrap;gap:7px}
 .bare{display:block;color:inherit;text-decoration:none}
 .mark{display:inline-block;font-size:.72rem;font-weight:650;line-height:1.3;padding:1px 8px;border-radius:99px;border:1px solid var(--ink-3);color:var(--ink-2);white-space:nowrap;vertical-align:.12em}.mark.planned,.mark.until{border-style:dashed}.mark.unsure{border:1px solid var(--changed);color:var(--changed);background:var(--changed-bg)}
 .tag{display:inline-block;font-size:.72rem;font-weight:700;line-height:1.35;border-radius:99px;padding:1px 9px;color:var(--sheet);background:var(--changed);vertical-align:.14em}.tag.new{background:var(--new)}.tag.gone{background:var(--gone)}
@@ -6847,7 +6914,7 @@ a.chip:hover{border-color:var(--c)}a.card:hover{border-color:var(--you)}:is(a.ca
 .head{display:flex;align-items:center;gap:10px}.head>:last-child{min-width:0}.card p+p,.card p+small{margin-top:5px;display:block}.card.planned,.box.planned{border-style:dashed}
 .cut{display:block;--p:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);clip-path:var(--p);background:var(--why);padding:1.5px;height:100%}.cut>span{display:block;height:100%;clip-path:var(--p);background:var(--sheet);padding:14px 17px}
 .arrow{display:block;--p:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);clip-path:var(--p);background:var(--does);padding:1.5px;color:var(--ink)}.arrow>span{display:flex;align-items:center;clip-path:var(--p);background:var(--does-bg);padding:9px 24px 9px 14px;line-height:1.3;min-height:44px}.arrow small{display:block;color:var(--ink-2)}
-.arrow.planned{opacity:.75}.flowline{display:grid;gap:8px}
+:is(.arrow,.cut).too{background:var(--you);padding:2.5px;box-shadow:none}.arrow.planned{opacity:.75}.flowline{display:grid;gap:8px}
 .box{display:block;background:var(--sheet);border:2px solid var(--does);border-radius:16px;padding:16px;color:var(--ink);margin-bottom:14px}.box>.head{margin-bottom:12px}.box .head h2{margin:0}.column{background:var(--band);border-radius:10px;padding:12px;min-width:0}.column>p{font-size:.92rem}.column>*+*{margin-top:4px}.column>*+:is(.flowline,.chips){margin-top:9px}
 .band{background:var(--you);color:var(--on-you);border-radius:12px;padding:16px 18px;display:grid;gap:10px}.band small{color:inherit;opacity:.85;display:block}.band p,.band strong{color:inherit}.band a{color:inherit;font-weight:600}.band .goals{display:flex;flex-wrap:wrap;gap:5px 24px}
 .verb{margin:0 0 0 18px;padding:9px 0 9px 14px;border-left:3px solid var(--you);color:var(--you);font-weight:650}
@@ -6947,12 +7014,15 @@ function bend(track, y1, y2, x2) {
   let r = Math.min(7, Math.abs(y2 - y1) / 2), s = Math.sign(y2 - y1);
   return `H${track - r}Q${track} ${y1} ${track} ${y1 + s * r}V${y2 - s * r}Q${track} ${y2} ${track + r} ${y2}H${x2}`;
 }
-function draw(nodes, ties) {
+function draw(nodes, ties, pointed) {
   let known = new Set(nodes.map((n) => n.id)), all = forward(nodes, ties.filter((t) => t.from !== t.to && known.has(t.from) && known.has(t.to))), tied = nodes.filter((n) => all.some((t) => t.from === n.id || t.to === n.id)), rank = new Map(tied.map((n) => [n.id, 0]));
   for (let i = 0; i < tied.length; i++) for (let t of all) rank.get(t.to) <= rank.get(t.from) && rank.set(t.to, rank.get(t.from) + 1);
   for (let n of tied) all.some((t) => t.to === n.id) || rank.set(n.id, Math.min(...all.filter((t) => t.from === n.id).map((t) => rank.get(t.to))) - 1);
   let box = (n) => {
-    let name = wrap(n.name, 21), says = n.says ? wrap(n.says, 26) : [], more = (n.more ?? []).flatMap((x) => wrap(x, 24).map((l, i) => i ? ` ${l}` : l)), head = 14 + name.length * 19, middle = head + (says.length ? 12 + says.length * 17 : 0);
+    let name = wrap(n.name, 21), says = n.says ? wrap(n.says, 26) : [], more = (n.more ?? []).flatMap((x) => {
+      let [, deep, line2] = /^(\u2003*)(.*)$/.exec(x);
+      return wrap(line2, 24 - 2 * deep.length).map((l, i) => `${deep}${i ? " " : ""}${l}`);
+    }), head = 14 + name.length * 19, middle = head + (says.length ? 12 + says.length * 17 : 0);
     return { id: n.id, name, says, more, head, middle, high: middle + (more.length ? 12 + more.length * 17 : 0) };
   }, places = tied.map((n) => ({ ...box(n), rank: rank.get(n.id) })), hops = [];
   all.forEach((t, i) => {
@@ -6998,7 +7068,7 @@ function draw(nodes, ties) {
     [...down, ...up].forEach((h, i) => h.track = first + i * 11), left = first + Math.max(0, turns.length - 1) * 11 + most("stop", "to");
   });
   let width = Math.max(0, ...columns2.map((c) => c[0]?.x ?? 0)) + (columns2[0].length ? 208 : 0), lines = all.map((t, i) => {
-    let mine = hops.filter((h) => h.line === i), [first, last] = [mine[0], mine.at(-1)], starts = { x: by.get(first.from).x + 208, y: first.y1 }, stops = { x: by.get(last.to).x, y: last.y2 }, path = mine.reduce((d, h) => `${d}${h.y1 === h.y2 ? "" : bend(h.track, h.y1, h.y2, by.get(h.to).x)}H${by.get(h.to).x}`, `M${starts.x} ${starts.y}`), words2 = [["start", { ...starts, left: !1 }], ["stop", { ...stops, left: !0 }]].flatMap(([end, at2]) => spoken[i][end].map((says, k) => says && { says, x: at2.x + (at2.left ? -8 : 8), y: at2.y + (k ? 15 : -6), left: at2.left })).filter(Boolean);
+    let mine = hops.filter((h) => h.line === i), [first, last] = [mine[0], mine.at(-1)], from = by.get(first.from), back = pointed ? 13 * Math.abs((first.y1 - from.y) / (from.high / 2) - 1) : 0, starts = { x: from.x + 208 - back, y: first.y1 }, stops = { x: by.get(last.to).x, y: last.y2 }, path = mine.reduce((d, h) => `${d}${h.y1 === h.y2 ? "" : bend(h.track, h.y1, h.y2, by.get(h.to).x)}H${by.get(h.to).x}`, `M${starts.x} ${starts.y}`), words2 = [["start", { ...starts, left: !1 }], ["stop", { ...stops, left: !0 }]].flatMap(([end, at2]) => spoken[i][end].map((says, k) => says && { says, x: at2.x + (at2.left ? -8 : 8), y: at2.y + (k ? 15 : -6), left: at2.left })).filter(Boolean);
     return { path, turned: !!t.turned, words: words2 };
   });
   return { width, height, wide: 208, boxes: columns2.flat().filter((p) => !p.pass), lines };
@@ -7044,9 +7114,9 @@ var VIEWS = {
   Data: "The data",
   Built: "What does it",
   Next: "What comes next"
-}, ABOUT = { Data: "data", Built: "parts" }, VIEW_OF = { goals: "Why", principles: "Why", products: "Offer", journey: "Offer", abilities: "Offer", partners: "Offer", services: "Work", processes: "Work", people: "Work", rules: "Work", measures: "Work", domains: "Work", data: "Data", parts: "Built", connects: "Built", security: "Built", next: "Next" }, HELD2 = { stops: "The software stops what breaks it", does: "The software does it by itself", flags: "The software flags what breaks it", in_part: "The software keeps a part of it", counted: "A measure counts how often it holds", people: "People keep it" }, BANDS2 = { direction: "Sets the direction", delivery: "Delivers", support: "Supports the rest", improvement: "Makes it better" }, GOES = { reads: "comes in", sends: "goes out", both: "goes both ways" }, STATE = { in_place: "in place", to_do: "to do" }, BACK = /^(reads|uses|takes|holds|depends on|comes from|keeps the rule|is done through)$| by$/, lower2 = (x) => /^([A-Z][a-z]|A )/.test(x) ? x[0].toLowerCase() + x.slice(1) : x, proves = (key, field2) => ["fact", "facts", "files"].includes(field2.is) || ["was", "source", "model"].includes(key), ASIDE2 = /* @__PURE__ */ new Set(["id", "name", "says", "planned", "until", "unsure", "offered"]);
+}, ABOUT = { Data: "data", Built: "parts" }, VIEW_OF = { goals: "Why", principles: "Why", products: "Offer", journey: "Offer", abilities: "Offer", partners: "Offer", services: "Work", processes: "Work", people: "Work", rules: "Work", measures: "Work", domains: "Work", data: "Data", parts: "Built", connects: "Built", security: "Built", next: "Next" }, HELD2 = { stops: "The software stops what breaks it", does: "The software does it by itself", flags: "The software flags what breaks it", in_part: "The software keeps a part of it", counted: "A measure counts how often it holds", people: "People keep it" }, BANDS2 = { direction: "Sets the direction", delivery: "Delivers", support: "Supports the rest", improvement: "Makes it better" }, GOES = { reads: "comes in", sends: "goes out", both: "goes both ways" }, STATE = { in_place: "in place", to_do: "to do" }, BACK = /^(reads|uses|takes|holds|depends on|comes from|keeps the rule|is done through)$| by$/, lower2 = (x) => /^([A-Z][a-z]|A )/.test(x) ? x[0].toLowerCase() + x.slice(1) : x, proves = (key, field2) => ["fact", "facts", "files"].includes(field2.is) || ["was", "source", "model"].includes(key), ASIDE2 = /* @__PURE__ */ new Set(["id", "name", "says", "planned", "until", "unsure", "offered", "shared"]);
 function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
-  let { model, subject, items, changes, decisions } = said2, links = linksOf(said2), it = (id) => items.get(id), as = (part) => (x) => ({ ...x, part }), chips = (ids, more = 0) => html`<div class="chips">${many(ids).map((id) => it(id) ? chip(it(id)) : id)}${more ? html`<span class="small">and ${more} more</span>` : ""}</div>`, first = (part, n) => chips(model[part].slice(0, n).map((x) => x.id), Math.max(0, model[part].length - n)), record = (x) => [["was", "Was called"], ["source", "Known from"]].filter(([k]) => x[k]).map(([k, label]) => html`<p class="small proof">${label}: ${many(x[k]).join(", ")}</p>`), files3 = (names2) => names2.map((f) => subject.repository && !f.includes("*") ? html`<a href="${subject.repository.url}/blob/${subject.repository.branch}/${f}"><code>${f}</code></a> ` : html`<code>${f}</code> `), row = (label, value, proof) => html`<div${raw(proof ? ' class="proof"' : "")}><dt>${label}</dt><dd>${value}</dd></div>`, list = (xs) => xs.length > 1 ? html`<ul class="dots">${xs.map((x) => html`<li>${x}</li>`)}</ul>` : xs[0];
+  let { model, subject, items, changes, decisions } = said2, links = linksOf(said2), it = (id) => items.get(id), as = (part) => (x) => ({ ...x, part }), chips = (ids, more = 0) => html`<div class="chips">${many(ids).map((id) => it(id) ? chip(it(id)) : id)}${more ? html`<span class="small">and ${more} more</span>` : ""}</div>`, first = (part, n) => chips(model[part].slice(0, n).map((x) => x.id), Math.max(0, model[part].length - n)), up = (subject.part_of?.name ?? "the larger model").replace(/^The /, "the "), record = (x) => [["was", "Was called"], ["source", "Known from"]].filter(([k]) => x[k]).map(([k, label]) => html`<p class="small proof">${label}: ${many(x[k]).join(", ")}</p>`), files3 = (names2) => names2.map((f) => subject.repository && !f.includes("*") ? html`<a href="${subject.repository.url}/blob/${subject.repository.branch}/${f}"><code>${f}</code></a> ` : html`<code>${f}</code> `), row = (label, value, proof) => html`<div${raw(proof ? ' class="proof"' : "")}><dt>${label}</dt><dd>${value}</dd></div>`, list = (xs) => xs.length > 1 ? html`<ul class="dots">${xs.map((x) => html`<li>${x}</li>`)}</ul>` : xs[0];
   function shown(field2, value) {
     switch (field2.is) {
       case "texts":
@@ -7089,23 +7159,23 @@ function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
     return html`<div>${n}. ${d ? d.title : ""} ${d ? files3([d.at]) : ""}</div>`;
   }, answers2 = (id) => [...new Set(links.filter((l) => l.to === id && l.says).map((l) => l.back))].map((verb) => html`<div class="gap"><small>${capital(verb)}</small><ul class="dots">${links.filter((l) => l.to === id && l.says && l.back === verb).map((l) => html`<li>${l.says}</li>`)}</ul></div>`);
   function joined(x, drawn) {
-    let [into, on] = [/* @__PURE__ */ new Map(), /* @__PURE__ */ new Map()], add = (side2, verb, what) => drawn.includes(verb) || side2.set(verb, /* @__PURE__ */ new Set([...side2.get(verb) ?? [], ...what]));
+    let [into, on] = [/* @__PURE__ */ new Map(), /* @__PURE__ */ new Map()], add = (side2, verb, id, what) => drawn.includes(verb) || side2.set(verb, (side2.get(verb) ?? /* @__PURE__ */ new Map()).set(id, [...side2.get(verb)?.get(id) ?? [], ...many(what)]));
     for (let l of links) {
       let back = BACK.test(l.there);
-      l.from === x.id && !l.inside && add(back ? into : on, l.there, [l.to]), l.to === x.id && l.back && !l.says && add(back ? on : into, l.back, [l.from]);
+      l.from === x.id && !l.inside && add(back ? into : on, l.there, l.to, l.what), l.to === x.id && l.back && !l.says && add(back ? on : into, l.back, l.from, l.what);
     }
-    let above = x.part === "goals" && x.serves ? html`<div><small>Serves, in ${subject.part_of?.name ?? "the larger model"}</small>${x.serves.map((s) => html`<div class="chips"><span class="chip above">${larger2?.get(s.goal)?.name ?? s.goal}</span></div><p class="small">${s.why}</p>`)}</div>` : "", side = (by, more = []) => by.size || more.some(Boolean) ? html`<div class="side">${[...by].map(([verb, ids]) => html`<div><small>${capital(verb)}</small>${chips([...ids])}</div>`)}${more}</div>` : "", [left, right] = [side(into), side(on, [...answers2(x.id), above])];
+    let serves = x.part === "goals" && x.serves ? html`<div><small>Serves, in ${up}</small>${x.serves.map((s) => html`<div class="chips"><span class="chip above">${larger2?.get(s.goal)?.name ?? s.goal}</span></div><p class="small">${s.why}</p>`)}</div>` : "", all = (ids) => [...ids.values()].some((what) => what.length) ? [...ids].map(([id, what]) => html`${chips(id)}<p class="small">${what.join(", ")}</p>`) : chips([...ids.keys()]), side = (by, more = []) => by.size || more.some(Boolean) ? html`<div class="side">${[...by].map(([verb, ids]) => html`<div><small>${capital(verb)}</small>${all(ids)}</div>`)}${more}</div>` : "", [left, right] = [side(into), side(on, [...answers2(x.id), serves])];
     if (!left && !right) return "";
-    let here = x.part === "processes" ? shape("arrow", html`<strong>${x.name}</strong>`) : x.part === "goals" ? shape("cut", html`<strong>${x.name}</strong>`) : html`<div class="card edge ${colour(x.part)}"><strong>${x.name}</strong></div>`;
+    let form = { processes: "arrow", goals: "cut" }[x.part], here = form ? shape(form, html`<strong>${x.name}</strong>`, too(x)) : html`<div class="card edge ${colour(x.part)} ${too(x)}"><strong>${x.name}</strong></div>`;
     return html`<h2>How it fits</h2><div class="fits">${left ? html`${left}<i></i>` : ""}<div class="here">${here}</div>${right ? html`<i></i>${right}` : ""}</div>`;
   }
-  let card = (x, inside2) => html`<a class="card edge ${colour(x.part)} ${x.planned ? "planned" : ""}" href="#${x.id}"><h3>${named2(x)}${marks(x)}</h3>${inside2}</a>`, arrow = (p, says = !0) => html`<a class="bare" href="#${p.id}">${shape("arrow", html`<span><strong>${p.name}</strong>${marks(p)}${says ? html`<small>${p.says}</small>` : ""}</span>`, p.planned ? "planned" : "")}</a>`, goal = (g) => html`<a class="bare" href="#${g.id}">${shape("cut", html`<h3>${g.name}${marks(g)}</h3><p>${g.says}</p>`)}</a>`, line2 = (p) => html`<div class="flowline">${p}</div>`, section = (title, body2, what) => many(body2).length ? html`${heading(title, what)}${body2}` : "", grid = (xs) => xs.length ? html`<div class="grid">${xs}</div>` : [], delivers = (id) => model.processes.filter((p) => many(p.services).includes(id) && !p.part_of), requests = (asks) => many(asks).length ? html`<dl class="asks">${asks.map((a2) => html`<div><dt>“${a2.says}”${marks(a2)}</dt><dd>${a2.how}${a2.who ? html` <span class="small">${between(a2.who.map((w) => it(w)?.name ?? w), ", ")}</span>` : ""}<span class="proof">${a2.page ? html` <code>${a2.page}</code>` : ""}${many(a2.tested_by).map((t) => html` <code>${t}</code>`)}</span></dd></div>`)}</dl>` : "";
+  let lines = (x) => `${x.planned ? "planned" : ""} ${too(x)}`, card = (x, inside2) => html`<a class="card edge ${colour(x.part)} ${lines(x)}" href="#${x.id}"><h3>${named2(x)}${marks(x)}</h3>${inside2}</a>`, arrow = (p, says = !0) => html`<a class="bare" href="#${p.id}">${shape("arrow", html`<span><strong>${p.name}</strong>${marks(p)}${says ? html`<small>${p.says}</small>` : ""}</span>`, lines(p))}</a>`, goal = (g) => html`<a class="bare" href="#${g.id}">${shape("cut", html`<h3>${g.name}${marks(g)}</h3><p>${g.says}</p>`, too(g))}</a>`, line2 = (p) => html`<div class="flowline">${p}</div>`, section = (title, body2, what) => many(body2).length ? html`${heading(title, what)}${body2}` : "", grid = (xs) => xs.length ? html`<div class="grid">${xs}</div>` : [], delivers = (id) => model.processes.filter((p) => many(p.services).includes(id) && !p.part_of), requests = (asks) => many(asks).length ? html`<dl class="asks">${asks.map((a2) => html`<div><dt>“${a2.says}”${marks(a2)}</dt><dd>${a2.how}${a2.who ? html` <span class="small">${between(a2.who.map((w) => it(w)?.name ?? w), ", ")}</span>` : ""}<span class="proof">${a2.page ? html` <code>${a2.page}</code>` : ""}${many(a2.tested_by).map((t) => html` <code>${t}</code>`)}</span></dd></div>`)}</dl>` : "";
   function inService(s, depth) {
     let own = depth > 1, all = delivers(s.id), loose2 = all.filter((p) => !p.offer), parts2 = many(s.offers);
     return html`${parts2.length ? html`<div class="columns">${parts2.map((o) => html`<div class="column"${raw(own ? ` id="${o.id}"` : "")}><h3>${own ? o.name : html`<a class="plain" href="#${o.id}">${o.name}</a>`}${marks(o)}</h3>${depth ? html`<p>${o.says}</p>` : ""}${own ? record(o) : ""}${line2(all.filter((p) => many(p.offer).includes(o.id)).map((p) => arrow(p, depth > 0)))}${own ? html`${o.for ? html`<p class="small gap">For ${between(o.for.map((w) => it(w)?.name ?? w), ", ")}</p>` : ""}${requests(o.asks)}${answers2(o.id)}` : ""}</div>`)}</div>` : ""}
       ${loose2.length && parts2.length ? html`<p class="small gap">For all of it</p>` : ""}${loose2.length ? html`<div class="columns">${loose2.map((p) => arrow(p, depth > 0))}</div>` : ""}`;
   }
-  let service = (s, depth, alone) => html`<div class="box ${s.planned ? "planned" : ""}"><div class="head title">${alone ? sign("services") : ""}<div><h2><a class="plain" href="#${s.id}">${s.name}</a>${marks(s)}</h2><p>${s.says}</p></div></div>${inService(s, depth)}</div>`;
+  let service = (s, depth, alone) => html`<div class="box ${lines(s)}"><div class="head title">${alone ? sign("services") : ""}<div><h2><a class="plain" href="#${s.id}">${s.name}</a>${marks(s)}</h2><p>${s.says}</p></div></div>${inService(s, depth)}</div>`;
   function byDomain(xs, of) {
     return model.domains.length < 2 ? of(xs) : [...model.domains, void 0].map((d) => [d, xs.filter((x) => x.domain === d?.id)]).filter(([, l]) => l.length).map(([d, l]) => html`${d ? heading(html`<a class="plain" href="#${d.id}">${d.name}</a>`, "domains") : ""}${of(l)}`);
   }
@@ -7114,25 +7184,35 @@ function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
     return html`${whole.map((s) => service(s, depth, xs.length === 1))}${plain.length ? html`<div class="columns boxes">${plain.map((s) => service(s, depth, xs.length === 1))}</div>` : ""}`;
   }), offered2 = (p) => {
     let held = many(p.services).map(it).filter(Boolean);
-    return html`<div class="box good-box ${p.planned ? "planned" : ""}" style="--n:${Math.max(1, held.length)}"><div class="head title"><div><h2><a class="plain" href="#${p.id}">${p.name}</a>${marks(p)}</h2><p>${p.says}</p></div></div>${held.length ? html`<div class="columns">${held.map((s) => html`<div class="column"><h3><a class="plain" href="#${s.id}">${s.name}</a>${marks(s)}</h3>${line2(delivers(s.id).map((q) => arrow(q, !1)))}</div>`)}</div>` : ""}</div>`;
+    return html`<div class="box good-box ${lines(p)}" style="--n:${Math.max(1, held.length)}"><div class="head title"><div><h2><a class="plain" href="#${p.id}">${p.name}</a>${marks(p)}</h2><p>${p.says}</p></div></div>${held.length ? html`<div class="columns">${held.map((s) => html`<div class="column"><h3><a class="plain" href="#${s.id}">${s.name}</a>${marks(s)}</h3>${line2(delivers(s.id).map((q) => arrow(q, !1)))}</div>`)}</div>` : ""}</div>`;
   };
   function picture(xs) {
     let known2 = new Set(xs.map((x) => x.id)), ties = xs.flatMap((x) => many(x.ties).filter((t) => known2.has(t.to)).map((t) => ({ from: x.id, ...t })));
     return ties.length ? html`${drawing(xs.map((x) => ({ id: x.id, name: x.name, says: xs.length > 12 ? void 0 : x.says })), ties, "How the kinds of data relate; the same is said in words on each one's page")}<div class="instead">${grid(xs.map((x) => card(as("data")(x), html`<p>${x.says}</p>${sentences2(x)}`)))}</div>` : grid(xs.map((x) => card(as("data")(x), html`<p>${x.says}</p>`)));
   }
+  function heldIn(x, attribute) {
+    let all = many(x.nested).filter((y) => y.of === attribute);
+    return [...new Set(all.map((y) => y.for))].map((kind) => [kind ?? `Every ${lower2(x.name)}`, all.filter((y) => y.for === kind)]);
+  }
+  let titled = (x, attribute) => heldIn(x, attribute).length ? `${attribute} { }` : attribute, several = (piece) => piece.many ? `${piece.name} [ ]` : piece.name, attributesOf = (x) => many(x.attributes).flatMap((y) => [titled(x, y), ...heldIn(x, y).map(([kind, pieces4]) => ` ${kind}: ${pieces4.map(several).join(", ")}`)]);
+  function opened(x, attribute) {
+    let kinds = heldIn(x, attribute), pieces4 = kinds.flatMap(([, all]) => all);
+    return html`<h2>Inside ${lower2(attribute)}</h2><p class="small gap-below">One document { }${pieces4.some((y) => y.many) ? ", with lists [ ] in it" : ""}.${pieces4.some((y) => y.for) ? " What it holds depends on the kind." : ""}</p>
+      <div class="columns">${kinds.map(([kind, all]) => html`<div class="column"><h3>${kind}</h3>${all.map((y) => html`<div class="piece"><strong>${several(y)}</strong>${y.key ? html` <code class="proof">${y.key}</code>` : ""}<dl class="facts">${y.fields.map((f, i) => row(f, y.example?.[i]))}</dl></div>`)}</div>`)}</div>`;
+  }
   function around(x) {
     let ties = model.data.flatMap((y) => many(y.ties).filter((t) => y === x != (t.to === x.id)).map((t) => ({ from: y.id, ...t })));
     if (!ties.length) return "";
     let near2 = model.data.filter((y) => y !== x && ties.some((t) => t.from === y.id || t.to === y.id));
-    return drawing([{ id: x.id, name: x.name, says: x.attributes ? void 0 : x.says, more: many(x.attributes) }, ...near2.map((y) => ({ id: y.id, name: y.name, says: y.says }))], ties, `${x.name}, and what it is tied to${x.attributes ? `. What is known about it: ${x.attributes.join(", ")}` : ""}`);
+    return drawing([{ id: x.id, name: x.name, says: x.attributes ? void 0 : x.says, more: attributesOf(x) }, ...near2.map((y) => ({ id: y.id, name: y.name, says: y.says }))], ties, `${x.name}, and what it is tied to${x.attributes ? `. What is known about it: ${x.attributes.join(", ")}` : ""}`);
   }
   let drawings = 0;
-  function drawing(nodes, ties, label, round = 6) {
-    let d = draw(nodes, ties), head = `Head-${++drawings}`, top = (b) => b.high === b.head ? html`<rect class="heading" x="${b.x}" y="${b.y}" width="${d.wide}" height="${b.high}" rx="${round}"/>` : html`<path class="heading" d="M${b.x} ${b.y + b.head}v${round - b.head}a${round} ${round} 0 0 1 ${round} ${-round}h${d.wide - 2 * round}a${round} ${round} 0 0 1 ${round} ${round}v${b.head - round}z"/>`;
-    return html`<div class="drawing"><svg viewBox="-2 -2 ${d.width + 4} ${d.height + 4}" style="max-width:${Math.round(d.width * 1.12)}px" role="img" aria-label="${label}">
+  function drawing(nodes, ties, label, what = "data") {
+    let [round, pointed] = [what === "states" ? 15 : 6, what === "processes"], d = draw(nodes, ties, pointed), head = `Head-${++drawings}`, whole = (b, kind) => pointed ? html`<path class="${kind}" d="M${b.x} ${b.y}h${d.wide - 13}l${13} ${b.high / 2}l${-13} ${b.high / 2}h${13 - d.wide}z"/>` : html`<rect class="${kind}" x="${b.x}" y="${b.y}" width="${d.wide}" height="${b.high}" rx="${round}"/>`, top = (b) => pointed || b.high === b.head ? whole(b, "heading") : html`<path class="heading" d="M${b.x} ${b.y + b.head}v${round - b.head}a${round} ${round} 0 0 1 ${round} ${-round}h${d.wide - 2 * round}a${round} ${round} 0 0 1 ${round} ${round}v${b.head - round}z"/>`, first2 = (b) => b.y + 21 + (pointed ? (b.high - b.head) / 2 : 0), thing3 = (b) => what === "states" ? void 0 : it(b.id);
+    return html`<div class="drawing ${colour(pointed ? what : "data")}"><svg viewBox="-2 -2 ${d.width + 4} ${d.height + 4}" style="max-width:${Math.round(d.width * 1.12)}px" role="img" aria-label="${label}">
       <defs><marker id="${head}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1l8 4-8 4"/></marker></defs>
       ${d.lines.map((l) => html`<path class="tie" d="${l.path}" ${raw(`marker-${l.turned ? "start" : "end"}="url(#${head})"`)}/>`)}
-      ${d.boxes.map((b) => html`<a${raw(it(b.id) ? ` href="#${b.id}"` : "")}><rect class="sheet" x="${b.x}" y="${b.y}" width="${d.wide}" height="${b.high}" rx="${round}"/>${top(b)}${b.name.map((t, i) => html`<text class="name" x="${b.x + 12}" y="${b.y + 21 + i * 19}">${t}</text>`)}${[[b.says, b.head], [b.more, b.middle]].map(([lines, y]) => lines.map((t, i) => html`<text class="more" x="${b.x + 12}" y="${b.y + y + 19 + i * 17}">${t}</text>`))}${b.says.length && b.more.length ? html`<path class="rule" d="M${b.x} ${b.y + b.middle}h${d.wide}"/>` : ""}<rect class="edge" x="${b.x}" y="${b.y}" width="${d.wide}" height="${b.high}" rx="${round}"/></a>`)}
+      ${d.boxes.map((b) => html`<a${raw(thing3(b) ? ` href="#${b.id}"` : "")}>${whole(b, "sheet")}${top(b)}${b.name.map((t, i) => html`<text class="name" x="${b.x + 12}" y="${first2(b) + i * 19}">${t}</text>`)}${[[b.says, b.head], [b.more, b.middle]].map(([lines2, y]) => lines2.map((t, i) => html`<text class="more" x="${b.x + 12}" y="${b.y + y + 19 + i * 17}">${t}</text>`))}${b.says.length && b.more.length ? html`<path class="rule" d="M${b.x} ${b.y + b.middle}h${d.wide}"/>` : ""}${whole(b, `edge ${thing3(b) ? too(thing3(b)) : ""}`)}</a>`)}
       ${d.lines.flatMap((l) => l.words).map((w) => html`<text x="${w.x}" y="${w.y}"${raw(w.left ? ' text-anchor="end"' : "")}>${w.says}</text>`)}
     </svg></div>`;
   }
@@ -7140,12 +7220,16 @@ function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
     let moves = model.processes.flatMap((p) => many(p.steps).flatMap((s) => many(s.data).filter((d) => d.thing === x.id && d.to).map((d) => ({ ...d, says: s.name }))));
     if (!moves.some((m) => m.from)) return "";
     let starts = (state) => moves.filter((m) => !m.from && m.to === state).map((m) => `Starts with: ${lower2(m.says)}`);
-    return drawing(Object.keys(x.states).map((s) => ({ id: s, name: s, more: [...new Set(starts(s))] })), moves.filter((m) => m.from), `The states of ${lower2(x.name)}: ${Object.keys(x.states).join(", ")}`, 15);
+    return drawing(Object.keys(x.states).map((s) => ({ id: s, name: s, more: [...new Set(starts(s))] })), moves.filter((m) => m.from), `The states of ${lower2(x.name)}: ${Object.keys(x.states).join(", ")}`, "states");
+  }
+  function handing() {
+    let ties = model.processes.flatMap((p) => many(p.hands).map((h) => ({ from: p.id, to: h.to, says: h.what }))), met = model.processes.filter((p) => ties.some((t) => t.from === p.id || t.to === p.id)), link = (id) => html`<a href="#${id}">${it(id)?.name ?? id}</a>`;
+    return ties.length ? html`${drawing(met.map(({ id, name }) => ({ id, name })), ties, "What one process hands on to another; the same is said in words on each one's page", "processes")}<div class="instead"><ul class="dots">${ties.map((t) => html`<li>${link(t.from)} hands on to ${link(t.to)}: ${lower2(t.says)}</li>`)}</ul></div>` : [];
   }
   let sentences2 = (x, whole) => {
     let ties = [...many(x.ties).map((t) => [x, t]), ...whole ? model.data.filter((y) => y !== x).flatMap((y) => many(y.ties).filter((t) => t.to === x.id).map((t) => [y, t])) : []];
     return ties.length ? html`<p class="small">${between(ties.map(([y, t]) => html`${y.name} ${t.says} ${lower2(it(t.to)?.name ?? t.to)}${t.ends ? ` (${t.ends[0]} to ${t.ends[1]})` : ""}`), "; ")}.</p>` : "";
-  }, RULES = [...new Set(model.rules.map((r) => r.group ?? ""))].map((g) => [g, model.rules.filter((r) => (r.group ?? "") === g)]), ruleLine = (r) => html`<li><a href="#${r.id}"><span>${r.name}${marks(r)}</span><span class="small">${HELD2[r.held]}</span></a></li>`, open = [...items.values()].filter((x) => x.unsure), owed2 = many(subject.owed).filter((x) => ["owed", void 0].includes(x.state)), settled = many(subject.owed).filter((x) => !owed2.includes(x)), todo = many(model.security?.checklist).flatMap((g) => g.measures.filter((m) => m.state === "to_do")), waiting2 = changes.filter((c) => c.open), loose = model.processes.filter((p) => !p.services && !p.part_of), coming = subject.stage || owed2.length || many(subject.next).length || many(subject.risks).length || open.length || waiting2.length || subject.leaves_out, workAbove = many(subject.part_of?.serves).map((x) => larger2?.get(x)?.name ?? x), views = {
+  }, RULES = [...new Set(model.rules.map((r) => r.group ?? ""))].map((g) => [g, model.rules.filter((r) => (r.group ?? "") === g)]), ruleLine = (r) => html`<li><a class="${too(r)}" href="#${r.id}"><span>${r.name}${marks(r)}</span><span class="small">${HELD2[r.held]}</span></a></li>`, open = [...items.values()].filter((x) => x.unsure), owed2 = many(subject.owed).filter((x) => ["owed", void 0].includes(x.state)), settled = many(subject.owed).filter((x) => !owed2.includes(x)), todo = many(model.security?.checklist).flatMap((g) => g.measures.filter((m) => m.state === "to_do")), waiting2 = changes.filter((c) => c.open), loose = model.processes.filter((p) => !p.services && !p.part_of), coming = subject.stage || owed2.length || many(subject.next).length || many(subject.risks).length || open.length || waiting2.length || subject.leaves_out, workAbove = many(subject.part_of?.serves).map((x) => larger2?.get(x)?.name ?? x), views = {
     Page() {
       let above = many(model.goals).flatMap((g) => many(g.serves).map((s) => larger2?.get(s.goal)?.name ?? s.goal)), cards = [
         ["Work", "people", "Who it is for, and who does the work", model.people.length && first("people", 7)],
@@ -7153,7 +7237,7 @@ function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
         ["Work", "rules", "What must always hold", model.rules.length && (RULES.length > 1 ? html`<p class="small">${capital(count2(model.rules.length, "rule"))}, by when they are met</p><ul class="dots">${RULES.slice(0, 6).map(([g, rs]) => html`<li>${g || "At any time"} <span class="small">(${rs.length})</span></li>`)}</ul>` : html`<ul class="dots">${model.rules.slice(0, 3).map((r) => html`<li>${r.name}</li>`)}</ul>${model.rules.length > 3 ? html`<p class="small">and ${model.rules.length - 3} more</p>` : ""}`)],
         ["Offer", "abilities", "What we must be good at", model.abilities.length && chips(model.abilities.filter((a2) => !a2.part_of).map((a2) => a2.id))],
         ["Work", "measures", "How we know", model.measures.length && first("measures", 5)],
-        ["Built", "parts", "What does it", (model.parts.length || model.connects.length) && html`${first("parts", 7)}${model.connects.length ? html`<p class="small gap">It works with ${between([...new Set(model.connects.map((c) => c.with))].slice(0, 5), ", ")}</p>` : ""}${todo.length ? html`<p class="small gap">${capital(count2(todo.length, "security measure"))} still to do</p>` : ""}`],
+        ["Built", "parts", "What does it", (model.parts.length || model.connects.length) && html`${first("parts", 7)}${model.connects.length ? html`<p class="small gap">It works with: ${between([...new Set(model.connects.map((c) => lower2(c.with)))].slice(0, 5), "; ")}</p>` : ""}${todo.length ? html`<p class="small gap">${capital(count2(todo.length, "security measure"))} still to do</p>` : ""}`],
         ["Next", "next", "What comes next", coming && html`${subject.stage ? html`<p>${subject.stage.now}${subject.stage.next ? html`, moving to ${lower2(subject.stage.next)}` : ""}</p>` : ""}<ul class="dots">${[...many(subject.next).filter((n) => !["reached", "given up"].includes(n.state)).slice(0, 4).map((n) => n.name), ...waiting2.map((c) => html`${c.title} <span class="small">(a change that is open)</span>`)].map((x) => html`<li>${x}</li>`)}</ul>${[[owed2.length, "still owed"], [many(subject.risks).length, "not safe yet"], [open.length, "not confirmed by anybody"]].filter(([n]) => n).map(([n, what]) => html`<p class="small">${capital(count2(n, "thing"))} ${what}</p>`)}`]
       ].filter(([, , , body2]) => body2);
       return html`<h1 id="${subject.id}">${subject.name}</h1><p class="lede">${subject.says}</p>${record(subject)}
@@ -7179,14 +7263,15 @@ function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
     Offer: (model.products.length || model.journey.length || model.abilities.length || model.partners.length) && (() => {
       let tops = model.abilities.filter((a2) => !a2.part_of);
       return html`${section("Products", model.products.length ? html`<div class="grid three">${model.products.map(product)}</div>` : [], "products")}
-        ${section("How the value reaches people", model.journey.length ? html`<ol class="stages" style="--n:${model.journey.length > 5 ? Math.ceil(model.journey.length / 2) : model.journey.length}">${model.journey.map((j) => html`<li><a class="bare" href="#${j.id}">${shape("arrow good", html`<span><strong>${j.name}</strong>${marks(j)}<small>${j.says}</small></span>`, j.planned ? "planned" : "")}</a></li>`)}</ol>` : [], "journey")}
-        ${section("What we must be good at", tops.length ? html`<div class="columns">${tops.map((a2) => html`<div class="column"><h3><a class="plain" href="#${a2.id}">${a2.name}</a>${marks(a2)}</h3><p>${a2.says}</p>${chips(model.abilities.filter((b) => b.part_of === a2.id).map((b) => b.id))}${lacking(a2)}</div>`)}</div>` : [], "abilities")}
+        ${section("How the value reaches people", model.journey.length ? html`<ol class="stages" style="--n:${model.journey.length > 5 ? Math.ceil(model.journey.length / 2) : model.journey.length}">${model.journey.map((j) => html`<li><a class="bare" href="#${j.id}">${shape("arrow good", html`<span><strong>${j.name}</strong>${marks(j)}<small>${j.says}</small></span>`, lines(j))}</a></li>`)}</ol>` : [], "journey")}
+        ${section("What we must be good at", tops.length ? html`<div class="columns">${tops.map((a2) => html`<div class="column ${too(a2)}"><h3><a class="plain" href="#${a2.id}">${a2.name}</a>${marks(a2)}</h3><p>${a2.says}</p>${chips(model.abilities.filter((b) => b.part_of === a2.id).map((b) => b.id))}${lacking(a2)}</div>`)}</div>` : [], "abilities")}
         ${section("Whom we depend on", grid(model.partners.map((p) => card(as("partners")(p), html`<p>${p.says}</p>`))), "partners")}`;
     }),
     Work() {
       let does = (id) => model.processes.filter((p) => p.owner === id || many(p.steps).some((s) => s.who === id || many(s.also).includes(id)));
-      return html`${workAbove.length ? html`<div class="band"><div><small>In ${subject.part_of.name}, this is for</small><div class="goals">${workAbove.map((x) => html`<strong>${x}</strong>`)}</div></div></div><p class="verb">gets done with</p>` : ""}${model.services.length > 1 ? section("What people get", services(model.services, 1), "services") : services(model.services, 1)}
+      return html`${workAbove.length ? html`<div class="band"><div><small>In ${up}, this is for</small><div class="goals">${workAbove.map((x) => html`<strong>${x}</strong>`)}</div></div></div><p class="verb">gets done with</p>` : ""}${model.services.length > 1 ? section("What people get", services(model.services, 1), "services") : services(model.services, 1)}
         ${Object.entries(BANDS2).map(([band, title]) => section(title, grid(loose.filter((p) => (p.band ?? "delivery") === band).map((p) => arrow(p))), "processes"))}
+        ${section("What one hands on to another", handing(), "processes")}
         ${section("Who it is for, and who does the work", grid(model.people.map((p) => card(as("people")(p), html`<p>${p.says}</p>${does(p.id).length ? html`<p class="small">Works in: ${between(does(p.id).map((x) => lower2(x.name)), ", ")}</p>` : ""}`))), "people")}
         ${section("What must always hold", RULES.map(([g, rs]) => html`${g ? html`<h3 class="gap">${g}</h3>` : ""}<ul class="rules">${rs.map(ruleLine)}</ul>`), "rules")}
         ${section("How we know", grid(model.measures.map((m) => card(as("measures")(m), html`<p>${m.says}</p>${m.target ? html`<p class="small">Target: ${lower2(m.target)}</p>` : ""}`))), "measures")}`;
@@ -7200,7 +7285,7 @@ function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
         ${section("What it works with", grid(model.connects.map((c) => card(as("connects")(c), html`<p>${c.with}: data ${GOES[c.does]}</p>`))), "connects")}
         ${model.security ? html`<div id="security">${heading("What protects it", "security")}</div>${model.security.note ? html`<p>${model.security.note}</p>` : ""}${model.security.checklist.map((g) => html`<h3 class="gap">${g.group} <span class="small">${g.measures.filter((m) => m.state !== "to_do").length} of ${g.measures.length}</span></h3><ul class="checks">${g.measures.map((m) => html`<li class="${m.state === "to_do" ? "todo" : ""}">${icon(m.state === "to_do" ? "risk" : "yes")}<div><strong>${m.says}</strong>${m.state === "to_do" ? html` <b class="mark unsure">to do</b>` : ""}<p>${m.how}</p>${m.files ? html`<p class="proof">${files3(m.files)}</p>` : ""}</div></li>`)}</ul>`)}` : ""}`),
     Next: (coming || changes.length || decisions.length) && (() => html`
-        ${subject.stage ? html`<p class="lede">It is ${/^[aeiou]/i.test(subject.stage.now) ? "an" : "a"} ${lower2(subject.stage.now)}${subject.stage.now === "Production" ? ": people rely on it" : ""}${subject.stage.next ? html`, moving to ${lower2(subject.stage.next)}` : ""}.${subject.stage.question ? html` It has to answer: ${subject.stage.question}` : ""}</p>` : ""}
+        ${subject.stage ? html`<p class="lede">It is ${subject.stage.now === "Production" ? "in production: people rely on it" : `${/^[aeiou]/i.test(subject.stage.now) ? "an" : "a"} ${lower2(subject.stage.now)}`}${subject.stage.next ? html`, moving to ${lower2(subject.stage.next)}` : ""}.${subject.stage.question ? html` It has to answer: ${subject.stage.question}` : ""}</p>` : ""}
         ${section("The next steps, in order", subject.next && html`<ol class="pairs">${subject.next.map((n) => html`<li id="${n.id}"><div><h3>${n.name}${n.state ? html` <b class="mark">${n.state}</b>` : ""}${marks(n)}</h3><p>${n.says}</p>${record(n)}</div><div>${n.waits_for ? html`<p><span class="small">It waits for</span> ${lower2(n.waits_for)}</p>` : ""}${n.goals ? chips(n.goals) : ""}</div></li>`)}</ol>`, "next")}
         ${section("Changes that are open", waiting2.length ? html`<ul class="pairs">${waiting2.map((c) => html`<li><div><h3>${c.title}</h3><p>${c.why}</p></div><p>${c.question ? html`<span class="small">It waits for an answer</span> ${c.question}` : ""}</p></li>`)}</ul>` : [], "changes")}
         ${section("What is still owed before people rely on it", owed2.length ? html`<ul class="pairs">${owed2.map((x) => html`<li><p>${x.says}</p><p><span class="small">Due</span> ${lower2(x.due)}${x.how ? html`. ${x.how}` : ""}</p></li>`)}</ul>` : [], "owed")}
@@ -7226,7 +7311,7 @@ function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
         ${many(s.data).map((d) => html`<small>${capital(d.does)} <a href="#${d.thing}">${lower2(it(d.thing)?.name ?? d.thing)}</a>${d.from && d.to ? html`: from ${lower2(d.from)} to ${lower2(d.to)}` : d.to ? html`: ${lower2(d.to)}` : d.from ? html`, which is ${lower2(d.from)}` : ""}${d.sets ? html` (${between(d.sets.map(lower2), ", ")})` : ""}</small>`)}
         ${s.kind === "wait" ? html`<small>It waits here</small>` : ""}${s.rule ? html`<small><a href="#${s.rule}">${it(s.rule)?.name ?? s.rule}</a></small>` : ""}${leads(steps2, i).filter((w) => !w.on).map((w) => html`<small>${w.says ?? "Then"}: ${goes(w.to)}</small>`)}${s.note ? html`<small>${s.note}</small>` : ""}
         <small class="proof">${s.allowed ? html`permission <code>${s.allowed}</code> ` : ""}${s.page ? html`page <code>${s.page}</code> ` : ""}${many(s.tested_by).map((t) => html`<code>${t}</code> `)}</small>`;
-      return [["steps", "band", "exceptions", "starts", "gives"], html`${steps2.length || !inside2.length ? section("Step by step", lanes(x, items, step)) : html`<dl class="facts">${row("It starts with", x.starts)}${row("It gives", x.gives)}</dl>`}
+      return [["steps", "band", "exceptions", "starts", "gives", "hands"], html`${steps2.length || !inside2.length ? section("Step by step", lanes(x, items, step)) : html`<dl class="facts">${row("It starts with", x.starts)}${row("It gives", x.gives)}</dl>`}
         ${section("It is made of", inside2.map((p) => html`<div class="fits"><div class="side">${p.starts}</div><i></i><div class="here">${arrow(p)}</div><i></i><div class="side">${p.gives}</div></div>`))}
         ${section("What goes another way", x.exceptions && html`<ul class="pairs">${x.exceptions.map((e) => html`<li><p>${e.name}</p><p>${e.says}<span class="proof">${many(e.tested_by).map((t) => html` <code>${t}</code>`)}</span></p></li>`)}</ul>`)}`, ["is made of"]];
     },
@@ -7235,7 +7320,7 @@ function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
       ${x.table ? html`<h2>Every case</h2><p class="gap-below">${x.table.asks}</p>${ruleTable(x.table)}` : ""}`],
     data(x) {
       let [drawn, moves] = [around(x), x.states && going(x)], states2 = x.states && shown(PARTS.data.fields.states, x.states);
-      return [["ties", "examples", "attributes", "states"], html`${drawn}${x.attributes && !x.examples ? html`<div class="${drawn ? "instead" : ""}"><h2>What is known about it</h2><ul class="dots">${x.attributes.map((a2) => html`<li>${a2}</li>`)}</ul></div>` : ""}${sentences2(x, !0)}${section("What it goes through", states2 && (moves ? html`${moves}<div class="instead">${states2}</div><p class="proof small">In the software: ${states2}</p>` : html`<p>${states2}</p>`))}${section("What one looks like", x.examples && html`<div class="wide"><table><thead><tr>${x.attributes.map((a2) => html`<th scope="col">${a2}</th>`)}</tr></thead><tbody>${x.examples.map((e) => html`<tr>${e.map((c) => html`<td>${c}</td>`)}</tr>`)}</tbody></table></div>`)}`];
+      return [["ties", "examples", "attributes", "states", "nested"], html`${drawn}${x.attributes && !x.examples ? html`<div class="${drawn ? "instead" : ""}"><h2>What is known about it</h2><ul class="dots">${x.attributes.map((a2) => html`<li>${titled(x, a2)}</li>`)}</ul></div>` : ""}${sentences2(x, !0)}${[...new Set(many(x.nested).map((y) => y.of))].map((attribute) => opened(x, attribute))}${section("What it goes through", states2 && (moves ? html`${moves}<div class="instead">${states2}</div><p class="proof small">In the software: ${states2}</p>` : html`<p>${states2}</p>`))}${section("What one looks like", x.examples && html`<div class="wide"><table><thead><tr>${x.attributes.map((a2) => html`<th scope="col">${titled(x, a2)}</th>`)}</tr></thead><tbody>${x.examples.map((e) => html`<tr>${e.map((c) => html`<td>${c}</td>`)}</tr>`)}</tbody></table></div>`)}`];
     },
     abilities: (x) => [[], (() => {
       let inside2 = model.abilities.filter((a2) => a2.part_of === x.id);
@@ -7244,10 +7329,10 @@ function wholePage(said2, { wrong = [], larger: larger2, stamp: stamp2 } = {}) {
   }, NAMES = { goals: "Goal", people: "Business role", products: "Product", journey: "Value stream stage" }, thing2 = (part, x) => {
     let [drawn, body2, joins = []] = bodies[part]?.(x) ?? [[], ""], view = VIEW_OF[part], wider = widerThan(items, x), top = wider[0] ?? x, path = [...part === "processes" ? /* @__PURE__ */ new Set([...many(top.offer).map((o) => it(o)?.service), ...many(top.services)]) : [], ...wider.map((y) => y.id)].filter((id) => it(id)).map((id) => [id, it(id).name]), rest = fields({ ...x, part }, PARTS[part].fields, drawn);
     return html`<section id="${x.id}" data-view="${view}" class="one-of-${part}"><p class="way"><a href="#${view}">${icon("back")} ${VIEWS[view]}</a>${path.map(([id, name]) => html` <span>›</span> <a href="#${id}">${name}</a>`)}</p>
-      <div class="head title">${sign(x.ai ? "ai" : part)}<div><h1>${x.name}</h1><p class="what">${x.ai ? "An AI member of the team" : NOUNS[part]}${marks(x)}</p></div></div>${x.says ? html`<p class="lede">${x.says}</p>` : ""}${x.unsure ? html`<p class="unsure-note">Nobody has confirmed: ${lower2(x.unsure)}</p>` : ""}
+      <div class="head title">${sign(x.ai ? "ai" : part)}<div><h1>${x.name}</h1><p class="what">${x.ai ? "An AI member of the team" : NOUNS[part]}${x.shared ? `. In ${up} too${x.shared === !0 ? "" : `, as “${x.shared}”`}` : ""}${marks(x)}</p></div></div>${x.says ? html`<p class="lede">${x.says}</p>` : ""}${x.unsure ? html`<p class="unsure-note">Nobody has confirmed: ${lower2(x.unsure)}</p>` : ""}
       ${body2}${rest.length ? html`<dl class="facts gap">${rest}</dl>` : ""}${joined({ ...x, part }, joins)}
       <dl class="facts proof gap">${row("Its name in the file", html`<code>${x.id}</code>`)}${row("Architects call it", NAMES[part] ?? PARTS[part].archimate)}</dl></section>`;
-  }, known = Object.entries({ ...VIEWS, Next: coming ? VIEWS.Next : "What changed" }).filter(([k]) => views[k]), body = html`<header class="bar"><nav aria-label="Questions">${known.map(([k, name]) => html`<a href="#${k}">${name}</a>`)}</nav><label class="switch"><input type="checkbox"> Show the evidence</label></header>
+  }, known = Object.entries({ ...VIEWS, Next: coming ? VIEWS.Next : "What changed" }).filter(([k]) => views[k]), body = html`<header class="bar"><nav aria-label="Questions">${known.map(([k, name]) => html`<a href="#${k}">${name}</a>`)}</nav><div class="aside">${[...thingsOf(model)].some(({ thing: x }) => x.shared) ? html`<span class="too">In ${up} too</span>` : ""}<label class="switch"><input type="checkbox"> Show the evidence</label></div></header>
 <main>${wrong.length ? html`<div class="wrong"><strong>${capital(count2(wrong.length, "thing"))} here ${wrong.length === 1 ? "is" : "are"} not right yet</strong><ul class="dots">${wrong.slice(0, 12).map((w) => html`<li><code>${w.where}</code> ${w.why}</li>`)}</ul></div>` : ""}
 ${known.map(([k, name]) => html`<section id="${k}">${k === "Page" ? "" : html`<div class="head title">${ABOUT[k] ? sign(ABOUT[k]) : ""}<h1>${name}</h1></div>`}${views[k]()}</section>`)}
 ${Object.entries(PARTS).filter(([, p]) => !p.one).flatMap(([part]) => model[part].map((x) => thing2(part, x)))}
@@ -7280,21 +7365,21 @@ var NOUNS = { goals: "A goal", people: "Somebody it serves, or who does the work
 })();`, CSS3 = `
 .bar{position:sticky;top:0;z-index:2;display:flex;gap:4px 18px;align-items:center;justify-content:space-between;background:var(--sheet);border-bottom:1px solid var(--rule);padding:0 max(18px,calc(50vw - 562px))}
 .bar nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}.bar nav a{padding:13px 12px 11px;border-bottom:3px solid transparent;color:var(--ink-2);text-decoration:none;white-space:nowrap;font-weight:600;font-size:.95rem}.bar nav a:hover{color:var(--ink)}.bar nav a[aria-current]{color:var(--you);border-color:var(--you)}
-.switch{display:flex;gap:7px;align-items:center;font-size:.88rem;color:var(--ink-2);white-space:nowrap;cursor:pointer}.switch input{accent-color:var(--you);width:16px;height:16px;margin:0}
+.aside{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--ink-2)}.aside .too{border-radius:5px;padding:1px 9px}.switch{display:flex;gap:7px;align-items:center;white-space:nowrap;cursor:pointer}.switch input{accent-color:var(--you);width:16px;height:16px;margin:0}
 .live:not(.evidence) .proof{display:none}main>section{margin-bottom:0}html:not(.live) main>section+section{border-top:1px solid var(--rule);margin-top:44px;padding-top:30px}
-.plain{color:inherit;text-decoration:none}a.plain:hover{text-decoration:underline;text-underline-offset:3px}.gap{margin-top:14px}.gap-below{margin-bottom:10px}
+.plain{color:inherit;text-decoration:none}a.plain:hover{text-decoration:underline;text-underline-offset:3px}.gap{margin-top:14px}h3.gap{margin-bottom:7px}.gap-below{margin-bottom:10px}
 .way{margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.95rem}.way a{display:inline-flex;gap:6px;align-items:center}.title{gap:14px;margin-bottom:4px}.what{color:var(--ink-3);margin-top:3px}
 .dots{display:grid;gap:4px;color:var(--ink-2)}.dots>li{position:relative;padding-left:16px}.dots>li::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--ink-3)}
 .boxes{margin-bottom:14px}.boxes .box{margin:0}.boxes .columns>*{flex-basis:100%}.offers{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}.offers>.box{flex:var(--n) 1 calc(var(--n)*230px);margin:0;min-width:0}.good-box{border-color:var(--good)}.pairs p+.chips{margin-top:7px}.asks{margin:14px 0 0;display:grid;gap:9px}.asks dt{color:var(--ink);font-weight:600;font-size:.94rem}.asks dd{margin:0;color:var(--ink-2);font-size:.94rem}
-.fits{display:flex;align-items:stretch;margin-top:4px}.fits .side{flex:1 1 0;display:grid;gap:11px;align-content:center;min-width:0;background:var(--band);border-radius:12px;padding:13px 15px;max-width:460px}.fits .side small{display:block;margin-bottom:5px}.fits .side .chips+p{margin:5px 0 0}.fits .gap{margin-top:0}.fits+.fits{margin-top:8px}.fits .here{flex:0 1 250px;align-self:center;min-width:150px}.fits .here :is(.cut,.arrow){height:auto}
+.fits{display:flex;align-items:stretch;margin-top:4px}.fits .side{flex:1 1 0;display:grid;gap:11px;align-content:center;min-width:0;background:var(--band);border-radius:12px;padding:13px 15px;max-width:460px}.fits .side small{display:block;margin-bottom:5px}.fits .side .chips+p{margin:5px 0 0}.fits .side p+.chips{margin-top:9px}.fits .gap{margin-top:0}.fits+.fits{margin-top:8px}.fits .here{flex:0 1 250px;align-self:center;min-width:150px}.fits .here :is(.cut,.arrow){height:auto}
 .fits>i{flex:0 0 40px;align-self:center;height:2px;margin:0 5px;background:var(--ink-3);position:relative}.fits>i::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:8px solid var(--ink-3);border-right:0}.chip.above{background:var(--you);color:var(--on-you)}
 .stages{display:flex;flex-wrap:wrap;gap:6px}.stages>li{flex:1 1 max(170px,100%/var(--n) - 6px)}.stages :is(a,.arrow){height:100%}.arrow.good{background:var(--good)}.arrow.good>span{background:var(--good-bg);height:100%;align-items:flex-start}.edge{border-top:3px solid var(--c)}
 .one-of-rules .title h1{font-size:clamp(1.3rem,1.1rem + 1vw,1.7rem)}main>section>.title+*{margin-top:18px}
 .states{display:inline-flex;flex-wrap:wrap;gap:6px}.states>span{border:1px solid var(--knows);border-radius:99px;padding:1px 11px;background:var(--knows-bg);color:var(--ink);font-size:.92rem}.states code{margin-left:6px}
-.drawing{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px;margin-top:16px;overflow-x:auto}.drawing svg{display:block;width:100%;margin:0 auto}.drawing text{font-size:13px;fill:var(--ink-2);paint-order:stroke;stroke:var(--sheet);stroke-width:4px}.drawing .name{font-size:14.5px;font-weight:700;fill:var(--ink);stroke:none}.drawing .more{fill:var(--ink-2);stroke:none}.drawing .sheet{fill:var(--sheet)}.drawing .edge{fill:none;stroke:var(--knows);stroke-width:1.5}.drawing .rule{stroke:var(--rule)}.drawing .heading{fill:var(--knows-bg)}.drawing a:hover .name{text-decoration:underline}.drawing .tie,.drawing marker path{fill:none;stroke:var(--ink-3);stroke-width:1.4}.drawing+p,.instead+p{margin-top:9px}.instead{display:none;margin-top:16px}
+.drawing{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px;margin-top:16px;overflow-x:auto}.drawing svg{display:block;width:100%;margin:0 auto}.drawing text{font-size:13px;fill:var(--ink-2);paint-order:stroke;stroke:var(--sheet);stroke-width:4px}.drawing .name{font-size:14.5px;font-weight:700;fill:var(--ink);stroke:none}.drawing .more{fill:var(--ink-2);stroke:none}.drawing .sheet{fill:var(--sheet)}.drawing .edge{fill:none;stroke:var(--c);stroke-width:1.5}.drawing .edge.too{stroke:var(--you);stroke-width:3}.drawing .rule{stroke:var(--rule)}.drawing .heading{fill:var(--b)}.drawing a:hover .name{text-decoration:underline}.drawing .tie,.drawing marker path{fill:none;stroke:var(--ink-3);stroke-width:1.4}.drawing+p,.instead+p{margin-top:9px}.instead{display:none;margin-top:16px}
 .checks{display:grid;gap:8px}.checks li{display:flex;gap:11px;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}.checks .icon{color:var(--new);margin-top:.2em}.checks .todo{border-color:var(--changed)}.checks .todo .icon{color:var(--changed)}
-blockquote{margin:0 0 16px;padding:4px 0 4px 16px;border-left:3px solid var(--you);font-size:1.12rem;color:var(--ink)}.kept{display:inline-flex;gap:7px;align-items:center;margin:0 0 16px;padding:4px 14px 4px 10px;border-radius:99px;background:var(--new-bg);color:var(--new);font-weight:650;font-size:.94rem}.unsure-note,.wrong{background:var(--changed-bg);border:1px solid var(--changed);border-radius:10px;padding:11px 15px;margin:0 0 20px;color:var(--ink)}.facts.small>div{grid-template-columns:auto minmax(0,1fr)}.facts.small{gap:2px;margin-top:2px}
-@media (max-width:940px){html{scroll-padding-top:126px}.bar{flex-wrap:wrap;padding:0 10px}.switch{padding:0 4px 9px}.bar nav{flex:1 0 100%}}
+blockquote{margin:0 0 16px;padding:4px 0 4px 16px;border-left:3px solid var(--you);font-size:1.12rem;color:var(--ink)}.kept{display:inline-flex;gap:7px;align-items:center;margin:0 0 16px;padding:4px 14px 4px 10px;border-radius:99px;background:var(--new-bg);color:var(--new);font-weight:650;font-size:.94rem}.unsure-note,.wrong{background:var(--changed-bg);border:1px solid var(--changed);border-radius:10px;padding:11px 15px;margin:0 0 20px;color:var(--ink)}.piece{border-left:2px solid var(--rule);padding-left:11px}.column>*+.piece{margin-top:11px}.piece .facts{gap:3px;margin-top:3px}.piece .facts>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}.piece .facts>div>*{font-size:.9rem}.facts.small>div{grid-template-columns:auto minmax(0,1fr)}.facts.small{gap:2px;margin-top:2px}
+@media (max-width:940px){html{scroll-padding-top:126px}.bar{flex-wrap:wrap;padding:0 10px}.aside{padding:0 4px 9px}.bar nav{flex:1 0 100%}}
 @media (max-width:720px){.drawing{display:none}.instead{display:block}.fits{flex-direction:column}.fits+.fits{margin-top:24px}.fits .side{flex:none;max-width:none;width:100%}.fits .here{flex:none;width:100%}.fits>i{flex:0 0 18px;width:2px;height:18px;margin:5px 0}.fits>i::after{right:-4px;top:auto;bottom:-1px;border:5px solid transparent;border-top:8px solid var(--ink-3);border-bottom:0}}
 @media print{.bar{display:none}main>section,main>section[hidden]{display:block!important;content-visibility:visible!important}main>section+section{border-top:1px solid var(--rule);margin-top:26px;padding-top:18px}}
 `;
@@ -7306,6 +7391,7 @@ function holdsWhat(f) {
     text: "text",
     texts: "texts",
     yes: "yes",
+    yesOr: "yes, or a name",
     files: "paths",
     rows: f.many ? "lists of values" : "values",
     pairs: "words, each with the software's",
@@ -7345,17 +7431,20 @@ function about(said2, wanted) {
 
 ${about(said2, part.id)}` : void 0;
   }
-  let x = items.get(id), name = (i) => items.get(i)?.name ?? i, said1 = [`${x.name} (${id}), ${a(NOUN[x.part])}${x.planned ? ", planned" : ""}`, x.says ? `  ${x.says}` : ""], field2 = (label, value) => value !== void 0 && said1.push(`  ${label}: ${value}`);
-  if (x.part === "processes") for (let s of many(x.steps)) said1.push(`  ${many(x.steps).indexOf(s) + 1}. ${s.name} — ${s.who ? [s.who, ...many(s.also)].map(name).join(" or ") : s.by === "rule" ? "by the rule" : "by itself"}`);
-  if (x.part === "rules") for (let [l, k] of [["Why", "why"], ["An example", "example"], ["If it is not met", "not_met"], ["Not when", "exception"]]) field2(l, x[k]);
-  if (x.table) for (let r of x.table.rows) said1.push(`  ${r.when.map((w, i) => `${x.table.needs[i]}: ${w || "anything"}`).join(", ")} → ${r.then.join(", ")}`);
-  x.part === "goals" && field2("Known by", x.shown_by), x.code && field2("Files", x.code.join(", ")), x.states && field2("States", Object.keys(x.states).join(", ")), x.ai && (field2("Decides alone", x.ai.alone.join("; ")), x.ai.never && field2("Never decides", x.ai.never.join("; "))), field2("Not settled", x.unsure), field2("Was called", x.was?.join(", "));
-  let links = linksOf(said2), joined = /* @__PURE__ */ new Map(), add = (verb, other) => joined.set(verb, [...joined.get(verb) ?? [], other]);
+  let x = items.get(id), name = (i) => items.get(i)?.name ?? i, lines = [`${x.name} (${id}), ${a(NOUN[x.part])}${x.planned ? ", planned" : ""}`];
+  x.says && lines.push(`  ${x.says}`);
+  let told = {
+    steps: (steps2) => steps2.map((s, i) => `${i + 1}. ${s.name} — ${s.who ? [s.who, ...many(s.also)].map(name).join(" or ") : s.by === "rule" ? "by the rule" : "by itself"}`),
+    table: ({ needs, rows: rows2 }) => rows2.map((r) => `${r.when.map((w, i) => `${needs[i]}: ${w || "anything"}`).join(", ")} → ${r.then.join(", ")}`)
+  };
+  for (let [key, field2] of Object.entries(fieldsOf(x.part)))
+    x[key] === void 0 || isRef(field2) || ["id", "name", "says", "offers", "hands", "ties", "planned"].includes(key) || lines.push(...(told[key]?.(x[key]) ?? [`${labelOf(field2)}: ${texts2(field2, x[key], items).join(["texts", "thing", "things", "rows"].includes(field2.is) ? "; " : ", ")}`]).map((line2) => `  ${line2}`));
+  let links = linksOf(said2), joined = /* @__PURE__ */ new Map(), add = (verb, other) => joined.set(verb, [...joined.get(verb) ?? [], other]), beside = ({ what }) => what ? ` (${what})` : "";
   for (let l of links)
-    l.from === id && add(l.there, name(l.to)), l.to === id && add(l.back ?? `${l.there} (from the other side)`, l.says ? `“${l.says}”` : name(l.from));
+    l.from === id && add(l.there, name(l.to) + beside(l)), l.to === id && add(l.back ?? `${l.there} (from the other side)`, l.says ? `“${l.says}”` : name(l.from) + beside(l));
   for (let o of many(x.offers)) add("offers", o.name);
   x.service && add("is part of", name(x.service));
-  let near2 = new Set(links.flatMap((l) => l.says ? [] : l.from === id ? [l.to] : l.to === id ? [l.from] : [])), far = new Set(links.flatMap((l) => l.says ? [] : near2.has(l.from) && !near2.has(l.to) && l.to !== id ? [l.to] : near2.has(l.to) && !near2.has(l.from) && l.from !== id ? [l.from] : [])), lines = said1.filter(Boolean);
+  let near2 = new Set(links.flatMap((l) => l.says ? [] : l.from === id ? [l.to] : l.to === id ? [l.from] : [])), far = new Set(links.flatMap((l) => l.says ? [] : near2.has(l.from) && !near2.has(l.to) && l.to !== id ? [l.to] : near2.has(l.to) && !near2.has(l.from) && l.from !== id ? [l.from] : []));
   return joined.size && lines.push("", ...[...joined].map(([verb, others]) => `  ${verb}: ${[...new Set(others)].join(", ")}`)), far.size && lines.push("", `  One step further: ${[...far].map(name).join(", ")}`), lines.join(`
 `);
 }
@@ -7390,14 +7479,14 @@ function changeText({ moved }, note, before, after) {
 }
 
 // src/main.mjs
-var VERSION = "0.11.0", HELP = `ArChreator ${VERSION}. Run it in the project's folder.
+var VERSION = "0.12.0", HELP = `ArChreator ${VERSION}. Run it in the project's folder.
 
   check            holds architecture/ to itself and to the software, and says what does not fit
   show             writes the page of the whole model: .archreator/architecture.html
   show --change    writes the page of what this branch changes, before and after: .archreator/change.html
   about <id>       everything the model says about one thing, or about a file
   unsaid           what the software has that the model never names. For information: it stops nothing
-  words [part …]   the words a model is written in
+  words [part …]   the words a model is written in, with those of architecture/words.yaml
   json             the whole model as JSON, for another tool
 
   --facts <file>   what the project's own reader says of the software; - reads it from the pipe
@@ -7435,15 +7524,16 @@ function main(argv, { out = (x) => process.stdout.write(x), err = (x) => process
 `), 0;
   if (!command || options.help || command === "help") return out(`${HELP}
 `), command || options.help ? 0 : 2;
+  if (!COMMANDS.includes(command)) return err(`${HELP}
+`), 2;
+  let root = resolve(options.root ?? "."), files3 = onDisk(root), said2 = read(files3, ownWords(files3));
   if (command === "words") {
     let unknown = words2.find((x) => !Object.hasOwn(PARTS, x));
     return unknown ? (err(`A model has no part ${unknown}${meant(unknown, Object.keys(PARTS)) || `. It may have ${Object.keys(PARTS).join(", ")}`}
 `), 2) : (out(`${wordsOf2(words2)}
 `), 0);
   }
-  if (!COMMANDS.includes(command)) return err(`${HELP}
-`), 2;
-  let root = resolve(options.root ?? "."), facts2;
+  let facts2;
   if (options.facts)
     try {
       facts2 = given(JSON.parse(readFileSync3(options.facts === "-" ? 0 : options.facts, "utf8")));
@@ -7451,7 +7541,7 @@ function main(argv, { out = (x) => process.stdout.write(x), err = (x) => process
       return err(`What the reader printed cannot be used: ${e.message}
 `), 2;
     }
-  let said2 = read(onDisk(root)), code = software(root, facts2), larger2 = largerOf(root, said2.subject);
+  let code = software(root, facts2), larger2 = largerOf(root, said2.subject);
   if (larger2.missing && said2.found.push({ where: "part_of › at", why: `there is no model at ${larger2.missing}` }), command === "about") {
     let told = words2[0] && about(said2, words2.join(" "));
     return told ? (out(`${told}
@@ -7467,8 +7557,8 @@ function main(argv, { out = (x) => process.stdout.write(x), err = (x) => process
 `), 0;
   }
   if (command === "json") {
-    let { model, subject, items, changes, decisions } = said2;
-    return out(`${JSON.stringify({ archreator: VERSION, subject, model, items: Object.fromEntries(items), links: linksOf(said2), changes, decisions, software: code.said }, null, 1)}
+    let { model, subject, items, changes, decisions, from } = said2;
+    return out(`${JSON.stringify({ archreator: VERSION, from, subject, model, items: Object.fromEntries(items), links: linksOf(said2), changes, decisions, software: code.said }, null, 1)}
 `), 0;
   }
   if (command === "show") {
@@ -7517,7 +7607,7 @@ ${open.map(line).join(`
 `);
   }
   for (let f of said2.files) {
-    let long2 = onDisk(root).find((x) => x.at === f).text.split(`
+    let long2 = files3.find((x) => x.at === f).text.split(`
 `).length;
     long2 > 600 && out(`${f} has ${long2} lines. It reads better as several files${said2.files.length === 1 ? ": why, work, data, software" : ""}
 `);
