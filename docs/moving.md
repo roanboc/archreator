@@ -4,7 +4,7 @@ _[← Front page](../README.md) · [Adopting it](./adopting.md)_
 
 For a project on 0.10 or earlier. A new project needs none of this.
 
-**Nobody has to move today.** The tag [`pre-0.11`](https://github.com/roanboc/archreator/tree/pre-0.11) keeps the last version of
+**Nobody has to move today.** The branch [`pre-0.11`](https://github.com/roanboc/archreator/tree/pre-0.11) keeps the last version of
 the old form, with its twenty skills. In Claude Code, `/plugin marketplace add roanboc/archreator#pre-0.11` stays on it. Any other
 agent takes the skills from a copy, with `git clone --branch pre-0.11 https://github.com/roanboc/archreator.git`.
 
