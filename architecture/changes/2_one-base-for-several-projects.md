@@ -1,6 +1,6 @@
 # 2 — One base for several projects
 
-**Status: open**
+**Status: closed**
 
 An organisation that builds several applications wants to know more of each than the method asks, so it kept a check of its own beside this one and made every improvement twice. Now it adds its words to the method's, and keeps nothing else of its own that is general.
 
@@ -22,3 +22,4 @@ An organisation that builds several applications wants to know more of each than
 | Who | When | What they saw |
 | --- | ---- | ------------- |
 | roanboc | 31 December 2026 | A page with the check of today beside the shared one, tried on a real model. Build it, and show it before it is public |
+| roanboc | 31 December 2026 | The finished version beside the one before: what it draws of a real model, what differs from the first page, how it was checked, and what nobody has proven yet. Publish it |
