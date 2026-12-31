@@ -75,6 +75,7 @@ const MISTAKES = [
   // the rules
   ["a case without an answer", (m) => m.rules[0].table.rows.pop(), /texted-if-agreed: nothing says what happens with Agreed to be texted: No/],
   ["a row that is never reached", (m) => m.rules[0].table.rows.push({ when: ["No"], then: ["Nothing"] }), /row 3 is never reached: row 2 answers first/],
+  ["a row for all the rest, where nothing is left", (m) => m.rules[0].table.rows.push({ when: [""], then: ["Nothing"] }), /row 3 is never reached/],
   ["a row that says too much", (m) => (m.rules[0].table.rows[0].when = ["Yes", "Yes"]), /row 1 has 2 values for the 1 under `needs`/],
   ["a rule that is counted by nothing", (m) => (m.rules[0].held = "counted"), /it says that it is counted, and not by which measure/],
   // the data
@@ -155,6 +156,12 @@ test("a better wording, a new file and a paid shortcut need no note", () => {
     m.organisation.owed = { says: "Nobody signs in", due: "Before real names", state: "paid" };
   };
   assert.deepEqual(said(change, { before: compare(before, read(filesWith(change)), "main") }).wrong, []);
+});
+
+test("the last row of a table may be for everybody whom no other row names", () => {
+  const row = (who, how) => ({ when: [who], then: [how] });
+  const { wrong } = said((m) => Object.assign(m.rules[0].table, { needs: ["Who brings the bike"], rows: [row("A member", "Pays at the end of the month"), row("A shop", "Pays by invoice"), row("", "Pays at the counter")] }));
+  assert.deepEqual(wrong, []);
 });
 
 test("a domain keeps to itself what it does not offer", () => {

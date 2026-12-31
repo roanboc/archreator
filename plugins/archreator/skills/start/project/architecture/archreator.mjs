@@ -6323,15 +6323,16 @@ function* used({ model, items }) {
       for (let x of many(sets)) many(attributes).includes(x) || (yield [at, `“${x}” is no attribute of ${name}${meant(x, many(attributes))}`]);
     }
 }
-var uneven = ({ needs, gives, rows: rows2 }) => many(rows2).flatMap((row, i) => [["needs", needs, row.when], ["gives", gives, row.then]].filter(([, heads, values]) => many(heads).length !== many(values).length).map(([word, heads, values]) => `row ${i + 1} has ${count(many(values).length, "value")} for the ${many(heads).length} under \`${word}\``));
+var uneven = ({ needs, gives, rows: rows2 }) => many(rows2).flatMap((row, i) => [["needs", needs, row.when], ["gives", gives, row.then]].filter(([, heads, values]) => many(heads).length !== many(values).length).map(([word, heads, values]) => `row ${i + 1} has ${count(many(values).length, "value")} for the ${many(heads).length} under \`${word}\``)), ELSE = /* @__PURE__ */ Symbol("anything else");
 function gapsOf(table) {
-  let rows2 = table.rows.filter((r) => r.when.length === table.needs.length), values = table.needs.map((_, i) => [...new Set(rows2.map((r) => r.when[i]).filter(Boolean))]), other = { yes: "No", no: "Yes", true: "false", false: "true" }, anyway = rows2.every((r) => r.when.every((x) => !x));
-  for (let v of values) v.length === 1 && other[v[0].toLowerCase()] && !anyway && v.push(other[v[0].toLowerCase()]);
-  if (values.reduce((n, v) => n * Math.max(1, v.length), 1) > 5e3) return { missing: [], never: [] };
-  let cases2 = values.reduce((all, v) => all.flatMap((c) => (v.length ? v : [""]).map((x) => [...c, x])), [[]]), fits2 = (row, c) => row.when.every((x, i) => !x || x === c[i]), reached = /* @__PURE__ */ new Set(), missing = [];
+  let rows2 = table.rows.filter((r) => r.when.length === table.needs.length), values = table.needs.map((_, i) => [...new Set(rows2.map((r) => r.when[i]).filter(Boolean))]), other = { yes: "No", no: "Yes", true: "false", false: "true" }, anyway = rows2.every((r) => r.when.every((x) => !x)), sides = (v) => v.length > 0 && v.every((x) => other[x.toLowerCase()]);
+  for (let v of values) v.length === 1 && sides(v) && !anyway && v.push(other[v[0].toLowerCase()]);
+  for (let v of values) v.length ? sides(v) || v.push(ELSE) : v.push("");
+  if (values.reduce((n, v) => n * v.length, 1) > 5e3) return { missing: [], never: [] };
+  let cases2 = values.reduce((all, v) => all.flatMap((c) => v.map((x) => [...c, x])), [[]]), fits2 = (row, c) => row.when.every((x, i) => !x || x === c[i]), reached = /* @__PURE__ */ new Set(), missing = [];
   for (let c of cases2) {
     let at = rows2.findIndex((r) => fits2(r, c));
-    at < 0 ? missing.push(c) : reached.add(at);
+    at >= 0 ? reached.add(at) : c.includes(ELSE) || missing.push(c);
   }
   let never = rows2.flatMap((row, i) => reached.has(i) ? [] : [{ row: i + 1, first: rows2.findIndex((r, j) => j < i && fits2(r, row.when)) + 1 }]);
   return { missing, never };

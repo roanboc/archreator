@@ -169,6 +169,9 @@ const uneven = ({ needs, gives, rows }) =>
     .filter(([, heads, values]) => many(heads).length !== many(values).length)
     .map(([word, heads, values]) => `row ${i + 1} has ${count(many(values).length, "value")} for the ${many(heads).length} under \`${word}\``));
 
+/** What a case may have under a heading that no row has a word for, such as a customer who is neither new nor a member. */
+const ELSE = Symbol("anything else");
+
 /** A table read from the top, where the first row that fits decides: the cases that no row answers, and the rows that no case reaches. */
 function gapsOf(table) {
   const rows = table.rows.filter((r) => r.when.length === table.needs.length);
@@ -176,16 +179,19 @@ function gapsOf(table) {
   // one side of a yes and no is a case too, where the table forgets the other
   const other = { yes: "No", no: "Yes", true: "false", false: "true" };
   const anyway = rows.every((r) => r.when.every((x) => !x));
-  for (const v of values) if (v.length === 1 && other[v[0].toLowerCase()] && !anyway) v.push(other[v[0].toLowerCase()]);
-  if (values.reduce((n, v) => n * Math.max(1, v.length), 1) > 5000) return { missing: [], never: [] };
-  const cases = values.reduce((all, v) => all.flatMap((c) => (v.length ? v : [""]).map((x) => [...c, x])), [[]]);
+  const sides = (v) => v.length > 0 && v.every((x) => other[x.toLowerCase()]);
+  for (const v of values) if (v.length === 1 && sides(v) && !anyway) v.push(other[v[0].toLowerCase()]);
+  // a yes and a no leave nothing else, and any other words may
+  for (const v of values) if (!v.length) v.push(""); else if (!sides(v)) v.push(ELSE);
+  if (values.reduce((n, v) => n * v.length, 1) > 5000) return { missing: [], never: [] };
+  const cases = values.reduce((all, v) => all.flatMap((c) => v.map((x) => [...c, x])), [[]]);
   const fits = (row, c) => row.when.every((x, i) => !x || x === c[i]);
   const reached = new Set();
   const missing = [];
   for (const c of cases) {
     const at = rows.findIndex((r) => fits(r, c));
-    if (at < 0) missing.push(c);
-    else reached.add(at);
+    if (at >= 0) reached.add(at);
+    else if (!c.includes(ELSE)) missing.push(c);
   }
   const never = rows.flatMap((row, i) => (reached.has(i) ? [] : [{ row: i + 1, first: rows.findIndex((r, j) => j < i && fits(r, row.when)) + 1 }]));
   return { missing, never };
